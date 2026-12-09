@@ -9,46 +9,40 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <style>
     :root {
-      --bg: #f3f5f7;
-      --surface: #ffffff;
-      --fg: #16202a;
-      --muted: #5d6b79;
-      --line: #dbe1e7;
+      --bg: #fce8ef;
+      --surface: #fff8fa;
+      --fg: #3a2630;
+      --muted: #806775;
+      --line: #edced8;
       --perso: #0d7a6b;
       --perso-soft: #dff3ef;
       --pro: #3a4fc4;
       --pro-soft: #e3e7fb;
       --star: #d98b0b;
       --danger: #b3382c;
+      --selection: #f4c8d8;
       --titre: "Space Grotesk", "Inter", system-ui, sans-serif;
       --texte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #11171d;
-        --surface: #1a222a;
-        --fg: #e8edf2;
-        --muted: #92a0ae;
-        --line: #2b3641;
+        --bg: #21171c;
+        --surface: #2b2026;
+        --fg: #f5eaf0;
+        --muted: #c1aab5;
+        --line: #493640;
         --perso: #4cc9b4;
         --perso-soft: #17332f;
-        --pro: #8c9dff;
+        --pro: #a5b0ff;
         --pro-soft: #222a52;
         --star: #f0b24a;
         --danger: #ef8579;
+        --selection: #563747;
         color-scheme: dark;
       }
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: var(--texte);
-      font-size: 15px;
-      line-height: 1.5;
-      padding: 28px 16px 80px;
-    }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--texte); font-size: 15px; line-height: 1.5; padding: 28px 16px 80px; }
     main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
     header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
     h1 { font-family: var(--titre); font-weight: 700; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.1; margin: 0; text-wrap: balance; }
@@ -56,32 +50,51 @@
     .total { text-align: right; font-variant-numeric: tabular-nums; }
     .total b { font-family: var(--titre); font-size: 1.6rem; font-weight: 700; }
     .total span { display: block; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
-
+    .calendrier { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .cal-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .cal-entete h2 { font-family: var(--titre); font-size: 1.2rem; margin: 0; text-transform: capitalize; }
+    .cal-commandes { display: flex; align-items: center; gap: 8px; }
+    .cal-commandes button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 10px; }
+    .cal-commandes .aujourdhui { font-size: .85rem; }
+    .cal-jours, .cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .cal-jours { margin-bottom: 5px; }
+    .cal-jours span { text-align: center; color: var(--muted); font-size: .78rem; font-weight: 600; padding: 5px 0; }
+    .jour { position: relative; min-height: 46px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+    .jour:hover { background: var(--bg); }
+    .jour.hors-mois { color: var(--muted); opacity: .58; }
+    .jour.aujourdhui { border-color: var(--perso); font-weight: 700; }
+    .jour.selectionne { background: var(--selection); border-color: var(--perso); font-weight: 700; }
+    .jour .nombre-taches { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); display: flex; gap: 3px; }
+    .jour .point { width: 5px; height: 5px; border-radius: 50%; background: var(--perso); }
+    .jour .point.pro { background: var(--pro); }
+    .cal-legende { display: flex; gap: 14px; color: var(--muted); font-size: .78rem; margin-top: 12px; }
+    .cal-legende span { display: inline-flex; align-items: center; gap: 5px; }
+    .pastille { width: 8px; height: 8px; border-radius: 50%; background: var(--perso); }
+    .pastille.pro { background: var(--pro); }
+    .date-selectionnee { color: var(--muted); margin: -10px 0 0; font-size: .9rem; }
     .filtres { display: flex; flex-wrap: wrap; gap: 8px; }
     .filtres button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 500; cursor: pointer; }
     .filtres button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-
     .listes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
     @media (max-width: 720px) { .listes { grid-template-columns: minmax(0, 1fr); } }
-    section { --c: var(--perso); --doux: var(--perso-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    @media (max-width: 420px) { .calendrier { padding: 12px; } .jour { min-height: 40px; } .cal-commandes { gap: 4px; } .cal-commandes button { padding: 5px 7px; } }
+    section { --c: var(--perso); --doux: var(--perso-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
     section.pro { --c: var(--pro); --doux: var(--pro-soft); }
     .entete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     h2 { font-family: var(--titre); font-size: 1.25rem; margin: 0; color: var(--c); }
     .compteur { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
     .barre { height: 6px; border-radius: 3px; background: var(--doux); overflow: hidden; }
     .barre i { display: block; height: 100%; width: 0; background: var(--c); transition: width 0.3s ease; }
-
     form.ajout { display: flex; gap: 8px; }
     input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
     input[type=text]::placeholder { color: var(--muted); }
     button { font: inherit; cursor: pointer; }
     form.ajout button { border: 0; border-radius: 8px; background: var(--c); color: var(--surface); font-weight: 600; padding: 0 16px; }
-    :focus-visible { outline: 2px solid var(--c, var(--perso)); outline-offset: 2px; }
-
+    :focus-visible { outline: 2px solid var(--perso); outline-offset: 2px; }
     ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
     li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
     li:first-child { border-top: 0; }
-    li input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--c); border-radius: 6px; cursor: pointer; display: grid; place-content: center; background: transparent; }
+    li input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--c); border-radius: 6px; cursor: pointer; display: grid; place-content: center; }
     li input[type=checkbox]:checked { background: var(--c); }
     li input[type=checkbox]:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
     .texte { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; }
@@ -92,13 +105,10 @@
     .actions button:hover { color: var(--fg); }
     .actions .suppr:hover { color: var(--danger); }
     .actions .etoile[aria-pressed="true"] { color: var(--star); }
-    li:not(:hover) .actions button.cache-souris { opacity: 0.55; }
     .vide { color: var(--muted); margin: 6px 0 2px; }
-
     .pied { display: flex; justify-content: flex-end; }
     .pied button { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 0; font-size: 0.85rem; }
-
-    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 18px #0002; z-index: 2; }
     .toast[hidden] { display: none; }
     .toast button { border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; padding: 0; }
     @media (prefers-reduced-motion: reduce) { .barre i { transition: none; } }
@@ -109,14 +119,33 @@
     <header>
       <div>
         <h1 id="date"></h1>
-        <p class="sous-titre">Ce que j'ai à faire aujourd'hui.</p>
+        <p class="sous-titre">Ce que j'ai à faire ce jour-là.</p>
       </div>
       <div class="total"><b id="total">0/0</b><span>tâches faites</span></div>
     </header>
 
+    <section class="calendrier" aria-label="Calendrier des tâches">
+      <div class="cal-entete">
+        <h2 id="mois"></h2>
+        <div class="cal-commandes">
+          <button type="button" id="mois-precedent" aria-label="Mois précédent">‹</button>
+          <button type="button" class="aujourdhui" id="aller-aujourdhui">Aujourd'hui</button>
+          <button type="button" id="mois-suivant" aria-label="Mois suivant">›</button>
+        </div>
+      </div>
+      <div class="cal-jours" aria-hidden="true">
+        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+      </div>
+      <div class="cal-grille" id="cal-grille" role="group" aria-label="Choisir une date"></div>
+      <div class="cal-legende" aria-label="Légende">
+        <span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span>
+      </div>
+    </section>
+
+    <p class="date-selectionnee" id="date-selectionnee"></p>
     <div class="filtres" id="filtres" role="group" aria-label="Filtrer les tâches"></div>
     <div class="listes" id="listes"></div>
-    <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées</button></div>
+    <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées de ce jour</button></div>
   </main>
 
   <div class="toast" id="toast" role="status" hidden>
@@ -125,55 +154,62 @@
   </div>
 
   <script>
-    const LISTES = [
-      { cle: "perso", titre: "Perso" },
-      { cle: "pro", titre: "Pro" }
-    ];
-    const FILTRES = [
-      { cle: "toutes", titre: "Toutes" },
-      { cle: "afaire", titre: "À faire" },
-      { cle: "faites", titre: "Faites" }
-    ];
-
+    const LISTES = [{ cle: "perso", titre: "Perso" }, { cle: "pro", titre: "Pro" }];
+    const FILTRES = [{ cle: "toutes", titre: "Toutes" }, { cle: "afaire", titre: "À faire" }, { cle: "faites", titre: "Faites" }];
+    const maintenant = new Date();
     let taches = charger();
     let filtre = "toutes";
+    let dateChoisie = dateISO(maintenant);
+    let moisAffiche = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
     let enEdition = null;
     let supprimees = null;
     let minuteur = null;
     const refs = {};
 
-    const dateTexte = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    document.getElementById("date").textContent = dateTexte.charAt(0).toUpperCase() + dateTexte.slice(1);
-
+    function dateISO(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function dateLocale(iso, options) {
+      const [annee, mois, jour] = iso.split("-").map(Number);
+      return new Date(annee, mois - 1, jour).toLocaleDateString("fr-FR", options);
+    }
     function nouvelId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-    // Reprend les tâches des versions précédentes (sans liste, sans id).
+    // Les anciennes tâches sans date sont conservées et placées aujourd'hui.
     function charger() {
       let brut = [];
       try { brut = JSON.parse(localStorage.getItem("taches") || "[]"); } catch (e) {}
+      if (!Array.isArray(brut)) brut = [];
+      const aujourdHui = dateISO(new Date());
       return brut.map((x, i) => ({
-        id: x.id || nouvelId(),
-        texte: String(x.texte || ""),
-        liste: x.liste === "pro" ? "pro" : "perso",
-        fait: !!x.fait,
-        important: !!x.important,
-        ts: x.ts || Date.now() + i
+        id: x.id || nouvelId(), texte: String(x.texte || ""), liste: x.liste === "pro" ? "pro" : "perso",
+        fait: !!x.fait, important: !!x.important, ts: x.ts || Date.now() + i,
+        date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui
       }));
     }
-
     function sauver() {
       try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {}
       afficher();
     }
-
     function creer(tag, classe, texte) {
       const n = document.createElement(tag);
       if (classe) n.className = classe;
       if (texte != null) n.textContent = texte;
       return n;
     }
-
+    function choisirDate(iso) {
+      dateChoisie = iso;
+      const [a, m, j] = iso.split("-").map(Number);
+      moisAffiche = new Date(a, m - 1, 1);
+      afficher();
+    }
+    function construireCalendrier() {
+      document.getElementById("mois-precedent").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() - 1, 1); afficher(); };
+      document.getElementById("mois-suivant").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() + 1, 1); afficher(); };
+      document.getElementById("aller-aujourdhui").onclick = () => choisirDate(dateISO(new Date()));
+    }
     function construire() {
+      construireCalendrier();
       const zoneFiltres = document.getElementById("filtres");
       FILTRES.forEach(f => {
         const b = creer("button", null, f.titre);
@@ -182,7 +218,6 @@
         refs["filtre-" + f.cle] = b;
         zoneFiltres.appendChild(b);
       });
-
       const zone = document.getElementById("listes");
       LISTES.forEach(L => {
         const section = creer("section", L.cle);
@@ -190,11 +225,9 @@
         const compteur = creer("span", "compteur");
         entete.appendChild(creer("h2", null, L.titre));
         entete.appendChild(compteur);
-
         const barre = creer("div", "barre");
         const remplissage = creer("i");
         barre.appendChild(remplissage);
-
         const form = creer("form", "ajout");
         const champ = creer("input");
         champ.type = "text";
@@ -202,42 +235,38 @@
         champ.setAttribute("aria-label", champ.placeholder);
         champ.autocomplete = "off";
         const bouton = creer("button", null, "Ajouter");
-        form.appendChild(champ);
-        form.appendChild(bouton);
+        bouton.type = "submit";
+        form.append(champ, bouton);
         form.onsubmit = (e) => {
           e.preventDefault();
           const texte = champ.value.trim();
           if (!texte) return;
-          taches.push({ id: nouvelId(), texte: texte, liste: L.cle, fait: false, important: false, ts: Date.now() });
+          taches.push({ id: nouvelId(), texte, liste: L.cle, fait: false, important: false, ts: Date.now(), date: dateChoisie });
           champ.value = "";
           sauver();
           champ.focus();
         };
-
         const ul = creer("ul");
         section.append(entete, barre, form, ul);
         zone.appendChild(section);
         refs[L.cle] = { compteur, remplissage, ul };
       });
     }
-
     function ligne(t) {
       const li = creer("li", t.fait ? "fait" : "");
-
       const case_ = creer("input");
       case_.type = "checkbox";
       case_.checked = t.fait;
       case_.setAttribute("aria-label", "Terminer : " + t.texte);
       case_.onchange = () => { t.fait = case_.checked; sauver(); };
       li.appendChild(case_);
-
       if (enEdition === t.id) {
         const champ = creer("input", "edition");
         champ.type = "text";
         champ.value = t.texte;
         champ.setAttribute("aria-label", "Modifier la tâche");
         champ.onkeydown = (e) => {
-          if (e.key === "Enter") valider(t, champ.value);
+          if (e.key === "Enter") { e.preventDefault(); valider(t, champ.value); }
           if (e.key === "Escape") { enEdition = null; afficher(); }
         };
         champ.onblur = () => valider(t, champ.value);
@@ -245,38 +274,31 @@
         requestAnimationFrame(() => { champ.focus(); champ.select(); });
         return li;
       }
-
       const texte = creer("span", "texte", t.texte);
       texte.title = "Double-clic pour modifier";
       texte.ondblclick = () => { enEdition = t.id; afficher(); };
       li.appendChild(texte);
-
       const actions = creer("div", "actions");
-
       const etoile = creer("button", "etoile", t.important ? "★" : "☆");
       etoile.type = "button";
       etoile.setAttribute("aria-pressed", String(t.important));
       etoile.setAttribute("aria-label", "Marquer comme important");
       etoile.title = "Important";
       etoile.onclick = () => { t.important = !t.important; sauver(); };
-
       const crayon = creer("button", null, "✎");
       crayon.type = "button";
       crayon.setAttribute("aria-label", "Modifier");
       crayon.title = "Modifier";
       crayon.onclick = () => { enEdition = t.id; afficher(); };
-
       const croix = creer("button", "suppr", "×");
       croix.type = "button";
       croix.setAttribute("aria-label", "Supprimer " + t.texte);
       croix.title = "Supprimer";
       croix.onclick = () => retirer([t], "Tâche supprimée");
-
       actions.append(etoile, crayon, croix);
       li.appendChild(actions);
       return li;
     }
-
     function valider(t, valeur) {
       if (enEdition !== t.id) return;
       enEdition = null;
@@ -284,50 +306,79 @@
       if (v) t.texte = v;
       sauver();
     }
-
     function retirer(liste, message) {
       if (!liste.length) return;
       const ids = liste.map(t => t.id);
       supprimees = liste;
-      taches = taches.filter(t => ids.indexOf(t.id) < 0);
+      taches = taches.filter(t => !ids.includes(t.id));
       sauver();
       montrerToast(message);
     }
-
     function montrerToast(message) {
       document.getElementById("toast-texte").textContent = message;
       document.getElementById("toast").hidden = false;
       clearTimeout(minuteur);
       minuteur = setTimeout(() => { document.getElementById("toast").hidden = true; supprimees = null; }, 6000);
     }
-
     document.getElementById("annuler").onclick = () => {
       if (supprimees) taches = taches.concat(supprimees);
       supprimees = null;
       document.getElementById("toast").hidden = true;
+      clearTimeout(minuteur);
       sauver();
     };
-
     document.getElementById("nettoyer").onclick = () => {
-      const faites = taches.filter(t => t.fait);
+      const faites = taches.filter(t => t.date === dateChoisie && t.fait);
       retirer(faites, faites.length + (faites.length > 1 ? " tâches supprimées" : " tâche supprimée"));
     };
-
+    function afficherCalendrier() {
+      const annee = moisAffiche.getFullYear(), mois = moisAffiche.getMonth();
+      document.getElementById("mois").textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+      const grille = document.getElementById("cal-grille");
+      grille.textContent = "";
+      const premier = new Date(annee, mois, 1);
+      const decalage = (premier.getDay() + 6) % 7;
+      const nombreJours = new Date(annee, mois + 1, 0).getDate();
+      const aujourdHui = dateISO(new Date());
+      const nombreCases = Math.ceil((decalage + nombreJours) / 7) * 7;
+      for (let i = 0; i < nombreCases; i++) {
+        const jour = i - decalage + 1;
+        const date = new Date(annee, mois, jour);
+        const iso = dateISO(date);
+        const dansMois = jour >= 1 && jour <= nombreJours;
+        const bouton = creer("button", "jour" + (dansMois ? "" : " hors-mois") + (iso === aujourdHui ? " aujourdhui" : "") + (iso === dateChoisie ? " selectionne" : ""), String(date.getDate()));
+        bouton.type = "button";
+        bouton.setAttribute("aria-label", dateLocale(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+        bouton.setAttribute("aria-pressed", String(iso === dateChoisie));
+        const duJour = taches.filter(t => t.date === iso);
+        if (duJour.length) {
+          const points = creer("span", "nombre-taches");
+          const types = [...new Set(duJour.map(t => t.liste))];
+          types.forEach(type => points.appendChild(creer("i", "point" + (type === "pro" ? " pro" : ""))));
+          bouton.appendChild(points);
+          bouton.title = duJour.length + (duJour.length > 1 ? " tâches" : " tâche");
+        }
+        bouton.onclick = () => choisirDate(iso);
+        grille.appendChild(bouton);
+      }
+    }
     function afficher() {
+      afficherCalendrier();
+      const optionsDate = { weekday: "long", day: "numeric", month: "long" };
+      const titreDate = dateLocale(dateChoisie, optionsDate);
+      document.getElementById("date").textContent = titreDate.charAt(0).toUpperCase() + titreDate.slice(1);
+      document.getElementById("date-selectionnee").textContent = "Tâches du " + titreDate + " — ajoutez une tâche pour cette date.";
       FILTRES.forEach(f => refs["filtre-" + f.cle].setAttribute("aria-pressed", String(filtre === f.cle)));
-
       let faitesTotal = 0, total = 0;
       LISTES.forEach(L => {
-        const toutes = taches.filter(t => t.liste === L.cle);
+        const toutes = taches.filter(t => t.liste === L.cle && t.date === dateChoisie);
         const faites = toutes.filter(t => t.fait).length;
-        faitesTotal += faites; total += toutes.length;
-
+        faitesTotal += faites;
+        total += toutes.length;
         refs[L.cle].compteur.textContent = faites + "/" + toutes.length;
         refs[L.cle].remplissage.style.width = (toutes.length ? Math.round(100 * faites / toutes.length) : 0) + "%";
-
-        let vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
+        const vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
         vues.sort((a, b) => (a.fait - b.fait) || (b.important - a.important) || (a.ts - b.ts));
-
         const ul = refs[L.cle].ul;
         ul.textContent = "";
         if (!vues.length) {
@@ -341,7 +392,6 @@
       });
       document.getElementById("total").textContent = faitesTotal + "/" + total;
     }
-
     construire();
     afficher();
   </script>
