@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma journée</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --fg: #16202a;
+      --muted: #5d6b79;
+      --line: #dbe1e7;
+      --perso: #0d7a6b;
+      --perso-soft: #dff3ef;
+      --pro: #3a4fc4;
+      --pro-soft: #e3e7fb;
+      --star: #d98b0b;
+      --danger: #b3382c;
+      --titre: "Space Grotesk", "Inter", system-ui, sans-serif;
+      --texte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11171d;
+        --surface: #1a222a;
+        --fg: #e8edf2;
+        --muted: #92a0ae;
+        --line: #2b3641;
+        --perso: #4cc9b4;
+        --perso-soft: #17332f;
+        --pro: #8c9dff;
+        --pro-soft: #222a52;
+        --star: #f0b24a;
+        --danger: #ef8579;
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--texte);
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 28px 16px 80px;
+    }
+    main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+    h1 { font-family: var(--titre); font-weight: 700; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+    .sous-titre { color: var(--muted); margin: 6px 0 0; }
+    .total { text-align: right; font-variant-numeric: tabular-nums; }
+    .total b { font-family: var(--titre); font-size: 1.6rem; font-weight: 700; }
+    .total span { display: block; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .filtres { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filtres button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 500; cursor: pointer; }
+    .filtres button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+    .listes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 720px) { .listes { grid-template-columns: minmax(0, 1fr); } }
+    section { --c: var(--perso); --doux: var(--perso-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    section.pro { --c: var(--pro); --doux: var(--pro-soft); }
+    .entete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    h2 { font-family: var(--titre); font-size: 1.25rem; margin: 0; color: var(--c); }
+    .compteur { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    .barre { height: 6px; border-radius: 3px; background: var(--doux); overflow: hidden; }
+    .barre i { display: block; height: 100%; width: 0; background: var(--c); transition: width 0.3s ease; }
+
+    form.ajout { display: flex; gap: 8px; }
+    input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    input[type=text]::placeholder { color: var(--muted); }
+    button { font: inherit; cursor: pointer; }
+    form.ajout button { border: 0; border-radius: 8px; background: var(--c); color: var(--surface); font-weight: 600; padding: 0 16px; }
+    :focus-visible { outline: 2px solid var(--c, var(--perso)); outline-offset: 2px; }
+
+    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+    li:first-child { border-top: 0; }
+    li input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--c); border-radius: 6px; cursor: pointer; display: grid; place-content: center; background: transparent; }
+    li input[type=checkbox]:checked { background: var(--c); }
+    li input[type=checkbox]:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+    .texte { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; }
+    li.fait .texte { color: var(--muted); text-decoration: line-through; }
+    li input.edition { padding: 4px 8px; }
+    .actions { display: flex; gap: 2px; flex: none; }
+    .actions button { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 3px 6px; border-radius: 6px; }
+    .actions button:hover { color: var(--fg); }
+    .actions .suppr:hover { color: var(--danger); }
+    .actions .etoile[aria-pressed="true"] { color: var(--star); }
+    li:not(:hover) .actions button.cache-souris { opacity: 0.55; }
+    .vide { color: var(--muted); margin: 6px 0 2px; }
+
+    .pied { display: flex; justify-content: flex-end; }
+    .pied button { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 0; font-size: 0.85rem; }
+
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+    .toast[hidden] { display: none; }
+    .toast button { border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; padding: 0; }
+    @media (prefers-reduced-motion: reduce) { .barre i { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 id="date"></h1>
+        <p class="sous-titre">Ce que j'ai à faire aujourd'hui.</p>
+      </div>
+      <div class="total"><b id="total">0/0</b><span>tâches faites</span></div>
+    </header>
+
+    <div class="filtres" id="filtres" role="group" aria-label="Filtrer les tâches"></div>
+    <div class="listes" id="listes"></div>
+    <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées</button></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-texte"></span>
+    <button type="button" id="annuler">Annuler</button>
+  </div>
+
+  <script>
+    const LISTES = [
+      { cle: "perso", titre: "Perso" },
+      { cle: "pro", titre: "Pro" }
+    ];
+    const FILTRES = [
+      { cle: "toutes", titre: "Toutes" },
+      { cle: "afaire", titre: "À faire" },
+      { cle: "faites", titre: "Faites" }
+    ];
+
+    let taches = charger();
+    let filtre = "toutes";
+    let enEdition = null;
+    let supprimees = null;
+    let minuteur = null;
+    const refs = {};
+
+    const dateTexte = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("date").textContent = dateTexte.charAt(0).toUpperCase() + dateTexte.slice(1);
+
+    function nouvelId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    // Reprend les tâches des versions précédentes (sans liste, sans id).
+    function charger() {
+      let brut = [];
+      try { brut = JSON.parse(localStorage.getItem("taches") || "[]"); } catch (e) {}
+      return brut.map((x, i) => ({
+        id: x.id || nouvelId(),
+        texte: String(x.texte || ""),
+        liste: x.liste === "pro" ? "pro" : "perso",
+        fait: !!x.fait,
+        important: !!x.important,
+        ts: x.ts || Date.now() + i
+      }));
+    }
+
+    function sauver() {
+      try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {}
+      afficher();
+    }
+
+    function creer(tag, classe, texte) {
+      const n = document.createElement(tag);
+      if (classe) n.className = classe;
+      if (texte != null) n.textContent = texte;
+      return n;
+    }
+
+    function construire() {
+      const zoneFiltres = document.getElementById("filtres");
+      FILTRES.forEach(f => {
+        const b = creer("button", null, f.titre);
+        b.type = "button";
+        b.onclick = () => { filtre = f.cle; afficher(); };
+        refs["filtre-" + f.cle] = b;
+        zoneFiltres.appendChild(b);
+      });
+
+      const zone = document.getElementById("listes");
+      LISTES.forEach(L => {
+        const section = creer("section", L.cle);
+        const entete = creer("div", "entete");
+        const compteur = creer("span", "compteur");
+        entete.appendChild(creer("h2", null, L.titre));
+        entete.appendChild(compteur);
+
+        const barre = creer("div", "barre");
+        const remplissage = creer("i");
+        barre.appendChild(remplissage);
+
+        const form = creer("form", "ajout");
+        const champ = creer("input");
+        champ.type = "text";
+        champ.placeholder = "Ajouter une tâche " + L.titre.toLowerCase();
+        champ.setAttribute("aria-label", champ.placeholder);
+        champ.autocomplete = "off";
+        const bouton = creer("button", null, "Ajouter");
+        form.appendChild(champ);
+        form.appendChild(bouton);
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const texte = champ.value.trim();
+          if (!texte) return;
+          taches.push({ id: nouvelId(), texte: texte, liste: L.cle, fait: false, important: false, ts: Date.now() });
+          champ.value = "";
+          sauver();
+          champ.focus();
+        };
+
+        const ul = creer("ul");
+        section.append(entete, barre, form, ul);
+        zone.appendChild(section);
+        refs[L.cle] = { compteur, remplissage, ul };
+      });
+    }
+
+    function ligne(t) {
+      const li = creer("li", t.fait ? "fait" : "");
+
+      const case_ = creer("input");
+      case_.type = "checkbox";
+      case_.checked = t.fait;
+      case_.setAttribute("aria-label", "Terminer : " + t.texte);
+      case_.onchange = () => { t.fait = case_.checked; sauver(); };
+      li.appendChild(case_);
+
+      if (enEdition === t.id) {
+        const champ = creer("input", "edition");
+        champ.type = "text";
+        champ.value = t.texte;
+        champ.setAttribute("aria-label", "Modifier la tâche");
+        champ.onkeydown = (e) => {
+          if (e.key === "Enter") valider(t, champ.value);
+          if (e.key === "Escape") { enEdition = null; afficher(); }
+        };
+        champ.onblur = () => valider(t, champ.value);
+        li.appendChild(champ);
+        requestAnimationFrame(() => { champ.focus(); champ.select(); });
+        return li;
+      }
+
+      const texte = creer("span", "texte", t.texte);
+      texte.title = "Double-clic pour modifier";
+      texte.ondblclick = () => { enEdition = t.id; afficher(); };
+      li.appendChild(texte);
+
+      const actions = creer("div", "actions");
+
+      const etoile = creer("button", "etoile", t.important ? "★" : "☆");
+      etoile.type = "button";
+      etoile.setAttribute("aria-pressed", String(t.important));
+      etoile.setAttribute("aria-label", "Marquer comme important");
+      etoile.title = "Important";
+      etoile.onclick = () => { t.important = !t.important; sauver(); };
+
+      const crayon = creer("button", null, "✎");
+      crayon.type = "button";
+      crayon.setAttribute("aria-label", "Modifier");
+      crayon.title = "Modifier";
+      crayon.onclick = () => { enEdition = t.id; afficher(); };
+
+      const croix = creer("button", "suppr", "×");
+      croix.type = "button";
+      croix.setAttribute("aria-label", "Supprimer " + t.texte);
+      croix.title = "Supprimer";
+      croix.onclick = () => retirer([t], "Tâche supprimée");
+
+      actions.append(etoile, crayon, croix);
+      li.appendChild(actions);
+      return li;
+    }
+
+    function valider(t, valeur) {
+      if (enEdition !== t.id) return;
+      enEdition = null;
+      const v = valeur.trim();
+      if (v) t.texte = v;
+      sauver();
+    }
+
+    function retirer(liste, message) {
+      if (!liste.length) return;
+      const ids = liste.map(t => t.id);
+      supprimees = liste;
+      taches = taches.filter(t => ids.indexOf(t.id) < 0);
+      sauver();
+      montrerToast(message);
+    }
+
+    function montrerToast(message) {
+      document.getElementById("toast-texte").textContent = message;
+      document.getElementById("toast").hidden = false;
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => { document.getElementById("toast").hidden = true; supprimees = null; }, 6000);
+    }
+
+    document.getElementById("annuler").onclick = () => {
+      if (supprimees) taches = taches.concat(supprimees);
+      supprimees = null;
+      document.getElementById("toast").hidden = true;
+      sauver();
+    };
+
+    document.getElementById("nettoyer").onclick = () => {
+      const faites = taches.filter(t => t.fait);
+      retirer(faites, faites.length + (faites.length > 1 ? " tâches supprimées" : " tâche supprimée"));
+    };
+
+    function afficher() {
+      FILTRES.forEach(f => refs["filtre-" + f.cle].setAttribute("aria-pressed", String(filtre === f.cle)));
+
+      let faitesTotal = 0, total = 0;
+      LISTES.forEach(L => {
+        const toutes = taches.filter(t => t.liste === L.cle);
+        const faites = toutes.filter(t => t.fait).length;
+        faitesTotal += faites; total += toutes.length;
+
+        refs[L.cle].compteur.textContent = faites + "/" + toutes.length;
+        refs[L.cle].remplissage.style.width = (toutes.length ? Math.round(100 * faites / toutes.length) : 0) + "%";
+
+        let vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
+        vues.sort((a, b) => (a.fait - b.fait) || (b.important - a.important) || (a.ts - b.ts));
+
+        const ul = refs[L.cle].ul;
+        ul.textContent = "";
+        if (!vues.length) {
+          let msg = "Rien pour l'instant. Ajoutez votre première tâche " + L.titre.toLowerCase() + ".";
+          if (toutes.length && filtre === "afaire") msg = "Tout est fait ici.";
+          if (toutes.length && filtre === "faites") msg = "Aucune tâche terminée pour l'instant.";
+          ul.appendChild(creer("p", "vide", msg));
+          return;
+        }
+        vues.forEach(t => ul.appendChild(ligne(t)));
+      });
+      document.getElementById("total").textContent = faitesTotal + "/" + total;
+    }
+
+    construire();
+    afficher();
+  </script>
+</body>
+</html>
