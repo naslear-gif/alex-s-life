@@ -26,19 +26,9 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #21171c;
-        --surface: #2b2026;
-        --fg: #f5eaf0;
-        --muted: #c1aab5;
-        --line: #493640;
-        --perso: #4cc9b4;
-        --perso-soft: #17332f;
-        --pro: #a5b0ff;
-        --pro-soft: #222a52;
-        --star: #f0b24a;
-        --danger: #ef8579;
-        --selection: #563747;
-        color-scheme: dark;
+        --bg: #21171c; --surface: #2b2026; --fg: #f5eaf0; --muted: #c1aab5; --line: #493640;
+        --perso: #4cc9b4; --perso-soft: #17332f; --pro: #a5b0ff; --pro-soft: #222a52;
+        --star: #f0b24a; --danger: #ef8579; --selection: #563747; color-scheme: dark;
       }
     }
     * { box-sizing: border-box; }
@@ -133,13 +123,9 @@
           <button type="button" id="mois-suivant" aria-label="Mois suivant">›</button>
         </div>
       </div>
-      <div class="cal-jours" aria-hidden="true">
-        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
-      </div>
+      <div class="cal-jours" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
       <div class="cal-grille" id="cal-grille" role="group" aria-label="Choisir une date"></div>
-      <div class="cal-legende" aria-label="Légende">
-        <span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span>
-      </div>
+      <div class="cal-legende" aria-label="Légende"><span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span></div>
     </section>
 
     <p class="date-selectionnee" id="date-selectionnee"></p>
@@ -148,10 +134,7 @@
     <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées de ce jour</button></div>
   </main>
 
-  <div class="toast" id="toast" role="status" hidden>
-    <span id="toast-texte"></span>
-    <button type="button" id="annuler">Annuler</button>
-  </div>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-texte"></span><button type="button" id="annuler">Annuler</button></div>
 
   <script>
     const LISTES = [{ cle: "perso", titre: "Perso" }, { cle: "pro", titre: "Pro" }];
@@ -166,31 +149,21 @@
     let minuteur = null;
     const refs = {};
 
-    function dateISO(d) {
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
+    function dateISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
     function dateLocale(iso, options) {
       const [annee, mois, jour] = iso.split("-").map(Number);
       return new Date(annee, mois - 1, jour).toLocaleDateString("fr-FR", options);
     }
     function nouvelId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-
     // Les anciennes tâches sans date sont conservées et placées aujourd'hui.
     function charger() {
       let brut = [];
       try { brut = JSON.parse(localStorage.getItem("taches") || "[]"); } catch (e) {}
       if (!Array.isArray(brut)) brut = [];
       const aujourdHui = dateISO(new Date());
-      return brut.map((x, i) => ({
-        id: x.id || nouvelId(), texte: String(x.texte || ""), liste: x.liste === "pro" ? "pro" : "perso",
-        fait: !!x.fait, important: !!x.important, ts: x.ts || Date.now() + i,
-        date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui
-      }));
+      return brut.map((x, i) => ({ id: x.id || nouvelId(), texte: String(x.texte || ""), liste: x.liste === "pro" ? "pro" : "perso", fait: !!x.fait, important: !!x.important, ts: x.ts || Date.now() + i, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui }));
     }
-    function sauver() {
-      try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {}
-      afficher();
-    }
+    function sauver() { try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {} afficher(); }
     function creer(tag, classe, texte) {
       const n = document.createElement(tag);
       if (classe) n.className = classe;
@@ -199,7 +172,7 @@
     }
     function choisirDate(iso) {
       dateChoisie = iso;
-      const [a, m, j] = iso.split("-").map(Number);
+      const [a, m] = iso.split("-").map(Number);
       moisAffiche = new Date(a, m - 1, 1);
       afficher();
     }
@@ -223,8 +196,7 @@
         const section = creer("section", L.cle);
         const entete = creer("div", "entete");
         const compteur = creer("span", "compteur");
-        entete.appendChild(creer("h2", null, L.titre));
-        entete.appendChild(compteur);
+        entete.append(creer("h2", null, L.titre), compteur);
         const barre = creer("div", "barre");
         const remplissage = creer("i");
         barre.appendChild(remplissage);
@@ -265,10 +237,7 @@
         champ.type = "text";
         champ.value = t.texte;
         champ.setAttribute("aria-label", "Modifier la tâche");
-        champ.onkeydown = (e) => {
-          if (e.key === "Enter") { e.preventDefault(); valider(t, champ.value); }
-          if (e.key === "Escape") { enEdition = null; afficher(); }
-        };
+        champ.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); valider(t, champ.value); } if (e.key === "Escape") { enEdition = null; afficher(); } };
         champ.onblur = () => valider(t, champ.value);
         li.appendChild(champ);
         requestAnimationFrame(() => { champ.focus(); champ.select(); });
@@ -280,20 +249,13 @@
       li.appendChild(texte);
       const actions = creer("div", "actions");
       const etoile = creer("button", "etoile", t.important ? "★" : "☆");
-      etoile.type = "button";
-      etoile.setAttribute("aria-pressed", String(t.important));
-      etoile.setAttribute("aria-label", "Marquer comme important");
-      etoile.title = "Important";
+      etoile.type = "button"; etoile.setAttribute("aria-pressed", String(t.important)); etoile.setAttribute("aria-label", "Marquer comme important"); etoile.title = "Important";
       etoile.onclick = () => { t.important = !t.important; sauver(); };
       const crayon = creer("button", null, "✎");
-      crayon.type = "button";
-      crayon.setAttribute("aria-label", "Modifier");
-      crayon.title = "Modifier";
+      crayon.type = "button"; crayon.setAttribute("aria-label", "Modifier"); crayon.title = "Modifier";
       crayon.onclick = () => { enEdition = t.id; afficher(); };
       const croix = creer("button", "suppr", "×");
-      croix.type = "button";
-      croix.setAttribute("aria-label", "Supprimer " + t.texte);
-      croix.title = "Supprimer";
+      croix.type = "button"; croix.setAttribute("aria-label", "Supprimer " + t.texte); croix.title = "Supprimer";
       croix.onclick = () => retirer([t], "Tâche supprimée");
       actions.append(etoile, crayon, croix);
       li.appendChild(actions);
@@ -353,8 +315,7 @@
         const duJour = taches.filter(t => t.date === iso);
         if (duJour.length) {
           const points = creer("span", "nombre-taches");
-          const types = [...new Set(duJour.map(t => t.liste))];
-          types.forEach(type => points.appendChild(creer("i", "point" + (type === "pro" ? " pro" : ""))));
+          [...new Set(duJour.map(t => t.liste))].forEach(type => points.appendChild(creer("i", "point" + (type === "pro" ? " pro" : ""))));
           bouton.appendChild(points);
           bouton.title = duJour.length + (duJour.length > 1 ? " tâches" : " tâche");
         }
@@ -364,7 +325,7 @@
     }
     function afficher() {
       afficherCalendrier();
-      const optionsDate = { weekday: "long", day: "numeric", month: "long" };
+      const optionsDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
       const titreDate = dateLocale(dateChoisie, optionsDate);
       document.getElementById("date").textContent = titreDate.charAt(0).toUpperCase() + titreDate.slice(1);
       document.getElementById("date-selectionnee").textContent = "Tâches du " + titreDate + " — ajoutez une tâche pour cette date.";
@@ -373,8 +334,7 @@
       LISTES.forEach(L => {
         const toutes = taches.filter(t => t.liste === L.cle && t.date === dateChoisie);
         const faites = toutes.filter(t => t.fait).length;
-        faitesTotal += faites;
-        total += toutes.length;
+        faitesTotal += faites; total += toutes.length;
         refs[L.cle].compteur.textContent = faites + "/" + toutes.length;
         refs[L.cle].remplissage.style.width = (toutes.length ? Math.round(100 * faites / toutes.length) : 0) + "%";
         const vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
