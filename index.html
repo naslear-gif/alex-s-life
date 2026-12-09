@@ -9,18 +9,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <style>
     :root {
-      --bg: #fce8ef;
-      --surface: #fff8fa;
-      --fg: #3a2630;
-      --muted: #806775;
-      --line: #edced8;
-      --perso: #0d7a6b;
-      --perso-soft: #dff3ef;
-      --pro: #3a4fc4;
-      --pro-soft: #e3e7fb;
-      --star: #d98b0b;
-      --danger: #b3382c;
-      --selection: #f4c8d8;
+      --bg: #fce8ef; --surface: #fff8fa; --fg: #3a2630; --muted: #806775; --line: #edced8;
+      --perso: #0d7a6b; --perso-soft: #dff3ef; --pro: #3a4fc4; --pro-soft: #e3e7fb;
+      --star: #d98b0b; --danger: #b3382c; --selection: #f4c8d8;
       --titre: "Space Grotesk", "Inter", system-ui, sans-serif;
       --texte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -75,9 +66,12 @@
     .compteur { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
     .barre { height: 6px; border-radius: 3px; background: var(--doux); overflow: hidden; }
     .barre i { display: block; height: 100%; width: 0; background: var(--c); transition: width 0.3s ease; }
-    form.ajout { display: flex; gap: 8px; }
-    input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-    input[type=text]::placeholder { color: var(--muted); }
+    form.ajout { display: flex; flex-wrap: wrap; gap: 8px; }
+    input[type=text], input[type=date], select { min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+    form.ajout input[type=text] { flex: 1 1 130px; }
+    form.ajout input.tag-saisie { flex: 0 1 110px; }
+    form.ajout select, form.ajout input[type=date] { flex: 0 1 auto; max-width: 100%; }
+    input::placeholder { color: var(--muted); }
     button { font: inherit; cursor: pointer; }
     form.ajout button { border: 0; border-radius: 8px; background: var(--c); color: var(--surface); font-weight: 600; padding: 0 16px; }
     :focus-visible { outline: 2px solid var(--perso); outline-offset: 2px; }
@@ -87,8 +81,10 @@
     li input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--c); border-radius: 6px; cursor: pointer; display: grid; place-content: center; }
     li input[type=checkbox]:checked { background: var(--c); }
     li input[type=checkbox]:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-    .texte { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: text; }
+    .contenu-tache { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+    .texte { min-width: 0; overflow-wrap: anywhere; cursor: text; }
     li.fait .texte { color: var(--muted); text-decoration: line-through; }
+    .tag { display: inline-block; border-radius: 999px; background: var(--doux); color: var(--c); padding: 2px 8px; font-size: .72rem; font-weight: 600; overflow-wrap: anywhere; }
     li input.edition { padding: 4px 8px; }
     .actions { display: flex; gap: 2px; flex: none; }
     .actions button { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 3px 6px; border-radius: 6px; }
@@ -107,35 +103,25 @@
 <body>
   <main>
     <header>
-      <div>
-        <h1 id="date"></h1>
-        <p class="sous-titre">Ce que j'ai à faire ce jour-là.</p>
-      </div>
+      <div><h1 id="date"></h1><p class="sous-titre">Ce que j'ai à faire ce jour-là.</p></div>
       <div class="total"><b id="total">0/0</b><span>tâches faites</span></div>
     </header>
-
     <section class="calendrier" aria-label="Calendrier des tâches">
-      <div class="cal-entete">
-        <h2 id="mois"></h2>
-        <div class="cal-commandes">
-          <button type="button" id="mois-precedent" aria-label="Mois précédent">‹</button>
-          <button type="button" class="aujourdhui" id="aller-aujourdhui">Aujourd'hui</button>
-          <button type="button" id="mois-suivant" aria-label="Mois suivant">›</button>
-        </div>
-      </div>
+      <div class="cal-entete"><h2 id="mois"></h2><div class="cal-commandes">
+        <button type="button" id="mois-precedent" aria-label="Mois précédent">‹</button>
+        <button type="button" class="aujourdhui" id="aller-aujourdhui">Aujourd'hui</button>
+        <button type="button" id="mois-suivant" aria-label="Mois suivant">›</button>
+      </div></div>
       <div class="cal-jours" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
       <div class="cal-grille" id="cal-grille" role="group" aria-label="Choisir une date"></div>
       <div class="cal-legende" aria-label="Légende"><span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span></div>
     </section>
-
     <p class="date-selectionnee" id="date-selectionnee"></p>
     <div class="filtres" id="filtres" role="group" aria-label="Filtrer les tâches"></div>
     <div class="listes" id="listes"></div>
     <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées de ce jour</button></div>
   </main>
-
   <div class="toast" id="toast" role="status" hidden><span id="toast-texte"></span><button type="button" id="annuler">Annuler</button></div>
-
   <script>
     const LISTES = [{ cle: "perso", titre: "Perso" }, { cle: "pro", titre: "Pro" }];
     const FILTRES = [{ cle: "toutes", titre: "Toutes" }, { cle: "afaire", titre: "À faire" }, { cle: "faites", titre: "Faites" }];
@@ -144,9 +130,7 @@
     let filtre = "toutes";
     let dateChoisie = dateISO(maintenant);
     let moisAffiche = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
-    let enEdition = null;
-    let supprimees = null;
-    let minuteur = null;
+    let enEdition = null, supprimees = null, minuteur = null;
     const refs = {};
 
     function dateISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -155,13 +139,16 @@
       return new Date(annee, mois - 1, jour).toLocaleDateString("fr-FR", options);
     }
     function nouvelId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-    // Les anciennes tâches sans date sont conservées et placées aujourd'hui.
     function charger() {
       let brut = [];
       try { brut = JSON.parse(localStorage.getItem("taches") || "[]"); } catch (e) {}
       if (!Array.isArray(brut)) brut = [];
       const aujourdHui = dateISO(new Date());
-      return brut.map((x, i) => ({ id: x.id || nouvelId(), texte: String(x.texte || ""), liste: x.liste === "pro" ? "pro" : "perso", fait: !!x.fait, important: !!x.important, ts: x.ts || Date.now() + i, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui }));
+      return brut.map((x, i) => ({
+        id: x.id || nouvelId(), texte: String(x.texte || ""), tag: String(x.tag || ""),
+        liste: x.liste === "pro" ? "pro" : "perso", fait: !!x.fait, important: !!x.important,
+        ts: x.ts || Date.now() + i, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui
+      }));
     }
     function sauver() { try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {} afficher(); }
     function creer(tag, classe, texte) {
@@ -183,111 +170,77 @@
     }
     function construire() {
       construireCalendrier();
-      const zoneFiltres = document.getElementById("filtres");
       FILTRES.forEach(f => {
-        const b = creer("button", null, f.titre);
-        b.type = "button";
+        const b = creer("button", null, f.titre); b.type = "button";
         b.onclick = () => { filtre = f.cle; afficher(); };
-        refs["filtre-" + f.cle] = b;
-        zoneFiltres.appendChild(b);
+        refs["filtre-" + f.cle] = b; document.getElementById("filtres").appendChild(b);
       });
       const zone = document.getElementById("listes");
       LISTES.forEach(L => {
-        const section = creer("section", L.cle);
-        const entete = creer("div", "entete");
-        const compteur = creer("span", "compteur");
+        const section = creer("section", L.cle), entete = creer("div", "entete"), compteur = creer("span", "compteur");
         entete.append(creer("h2", null, L.titre), compteur);
-        const barre = creer("div", "barre");
-        const remplissage = creer("i");
-        barre.appendChild(remplissage);
+        const barre = creer("div", "barre"), remplissage = creer("i"); barre.appendChild(remplissage);
         const form = creer("form", "ajout");
-        const champ = creer("input");
-        champ.type = "text";
-        champ.placeholder = "Ajouter une tâche " + L.titre.toLowerCase();
-        champ.setAttribute("aria-label", champ.placeholder);
-        champ.autocomplete = "off";
-        const bouton = creer("button", null, "Ajouter");
-        bouton.type = "submit";
-        form.append(champ, bouton);
+        const champ = creer("input"); champ.type = "text"; champ.placeholder = "Ajouter une tâche"; champ.setAttribute("aria-label", champ.placeholder); champ.autocomplete = "off";
+        const tag = creer("input", "tag-saisie"); tag.type = "text"; tag.placeholder = "Tag (facultatif)"; tag.setAttribute("aria-label", "Tag facultatif"); tag.autocomplete = "off";
+        const choixDate = creer("select"); choixDate.setAttribute("aria-label", "Date de la tâche");
+        [["selection", "Date sélectionnée"], ["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["autre", "Autre date…"]].forEach(([v, libelle]) => { const o = creer("option", null, libelle); o.value = v; choixDate.appendChild(o); });
+        const datePerso = creer("input"); datePerso.type = "date"; datePerso.setAttribute("aria-label", "Choisir une autre date"); datePerso.hidden = true;
+        choixDate.onchange = () => { datePerso.hidden = choixDate.value !== "autre"; if (!datePerso.hidden && !datePerso.value) datePerso.value = dateChoisie; };
+        const bouton = creer("button", null, "Ajouter"); bouton.type = "submit";
+        form.append(champ, tag, choixDate, datePerso, bouton);
         form.onsubmit = (e) => {
           e.preventDefault();
           const texte = champ.value.trim();
-          if (!texte) return;
-          taches.push({ id: nouvelId(), texte, liste: L.cle, fait: false, important: false, ts: Date.now(), date: dateChoisie });
-          champ.value = "";
-          sauver();
-          champ.focus();
+          if (!texte) { champ.focus(); return; }
+          let date = dateChoisie;
+          if (choixDate.value === "aujourdhui") date = dateISO(new Date());
+          if (choixDate.value === "demain") { const demain = new Date(); demain.setDate(demain.getDate() + 1); date = dateISO(demain); }
+          if (choixDate.value === "autre") {
+            if (!datePerso.value) { datePerso.focus(); return; }
+            date = datePerso.value;
+          }
+          taches.push({ id: nouvelId(), texte, tag: tag.value.trim(), liste: L.cle, fait: false, important: false, ts: Date.now(), date });
+          champ.value = ""; tag.value = ""; choixDate.value = "selection"; datePerso.hidden = true; datePerso.value = "";
+          choisirDate(date); champ.focus();
         };
-        const ul = creer("ul");
-        section.append(entete, barre, form, ul);
-        zone.appendChild(section);
+        const ul = creer("ul"); section.append(entete, barre, form, ul); zone.appendChild(section);
         refs[L.cle] = { compteur, remplissage, ul };
       });
     }
     function ligne(t) {
       const li = creer("li", t.fait ? "fait" : "");
-      const case_ = creer("input");
-      case_.type = "checkbox";
-      case_.checked = t.fait;
-      case_.setAttribute("aria-label", "Terminer : " + t.texte);
-      case_.onchange = () => { t.fait = case_.checked; sauver(); };
-      li.appendChild(case_);
+      const case_ = creer("input"); case_.type = "checkbox"; case_.checked = t.fait;
+      case_.setAttribute("aria-label", "Terminer : " + t.texte); case_.onchange = () => { t.fait = case_.checked; sauver(); }; li.appendChild(case_);
       if (enEdition === t.id) {
-        const champ = creer("input", "edition");
-        champ.type = "text";
-        champ.value = t.texte;
-        champ.setAttribute("aria-label", "Modifier la tâche");
+        const champ = creer("input", "edition"); champ.type = "text"; champ.value = t.texte; champ.setAttribute("aria-label", "Modifier la tâche");
         champ.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); valider(t, champ.value); } if (e.key === "Escape") { enEdition = null; afficher(); } };
-        champ.onblur = () => valider(t, champ.value);
-        li.appendChild(champ);
-        requestAnimationFrame(() => { champ.focus(); champ.select(); });
-        return li;
+        champ.onblur = () => valider(t, champ.value); li.appendChild(champ);
+        requestAnimationFrame(() => { champ.focus(); champ.select(); }); return li;
       }
-      const texte = creer("span", "texte", t.texte);
-      texte.title = "Double-clic pour modifier";
-      texte.ondblclick = () => { enEdition = t.id; afficher(); };
-      li.appendChild(texte);
+      const contenu = creer("div", "contenu-tache");
+      const texte = creer("span", "texte", t.texte); texte.title = "Double-clic pour modifier"; texte.ondblclick = () => { enEdition = t.id; afficher(); }; contenu.appendChild(texte);
+      if (t.tag) contenu.appendChild(creer("span", "tag", t.tag));
+      li.appendChild(contenu);
       const actions = creer("div", "actions");
       const etoile = creer("button", "etoile", t.important ? "★" : "☆");
-      etoile.type = "button"; etoile.setAttribute("aria-pressed", String(t.important)); etoile.setAttribute("aria-label", "Marquer comme important"); etoile.title = "Important";
-      etoile.onclick = () => { t.important = !t.important; sauver(); };
-      const crayon = creer("button", null, "✎");
-      crayon.type = "button"; crayon.setAttribute("aria-label", "Modifier"); crayon.title = "Modifier";
-      crayon.onclick = () => { enEdition = t.id; afficher(); };
-      const croix = creer("button", "suppr", "×");
-      croix.type = "button"; croix.setAttribute("aria-label", "Supprimer " + t.texte); croix.title = "Supprimer";
-      croix.onclick = () => retirer([t], "Tâche supprimée");
-      actions.append(etoile, crayon, croix);
-      li.appendChild(actions);
-      return li;
+      etoile.type = "button"; etoile.setAttribute("aria-pressed", String(t.important)); etoile.setAttribute("aria-label", "Marquer comme important"); etoile.title = "Important"; etoile.onclick = () => { t.important = !t.important; sauver(); };
+      const crayon = creer("button", null, "✎"); crayon.type = "button"; crayon.setAttribute("aria-label", "Modifier"); crayon.title = "Modifier"; crayon.onclick = () => { enEdition = t.id; afficher(); };
+      const croix = creer("button", "suppr", "×"); croix.type = "button"; croix.setAttribute("aria-label", "Supprimer " + t.texte); croix.title = "Supprimer"; croix.onclick = () => retirer([t], "Tâche supprimée");
+      actions.append(etoile, crayon, croix); li.appendChild(actions); return li;
     }
-    function valider(t, valeur) {
-      if (enEdition !== t.id) return;
-      enEdition = null;
-      const v = valeur.trim();
-      if (v) t.texte = v;
-      sauver();
-    }
+    function valider(t, valeur) { if (enEdition !== t.id) return; enEdition = null; const v = valeur.trim(); if (v) t.texte = v; sauver(); }
     function retirer(liste, message) {
       if (!liste.length) return;
-      const ids = liste.map(t => t.id);
-      supprimees = liste;
-      taches = taches.filter(t => !ids.includes(t.id));
-      sauver();
-      montrerToast(message);
+      const ids = liste.map(t => t.id); supprimees = liste; taches = taches.filter(t => !ids.includes(t.id)); sauver(); montrerToast(message);
     }
     function montrerToast(message) {
-      document.getElementById("toast-texte").textContent = message;
-      document.getElementById("toast").hidden = false;
-      clearTimeout(minuteur);
+      document.getElementById("toast-texte").textContent = message; document.getElementById("toast").hidden = false; clearTimeout(minuteur);
       minuteur = setTimeout(() => { document.getElementById("toast").hidden = true; supprimees = null; }, 6000);
     }
     document.getElementById("annuler").onclick = () => {
-      if (supprimees) taches = taches.concat(supprimees);
-      supprimees = null;
-      document.getElementById("toast").hidden = true;
-      clearTimeout(minuteur);
-      sauver();
+      if (supprimees) taches = taches.concat(supprimees); supprimees = null;
+      document.getElementById("toast").hidden = true; clearTimeout(minuteur); sauver();
     };
     document.getElementById("nettoyer").onclick = () => {
       const faites = taches.filter(t => t.date === dateChoisie && t.fait);
@@ -296,64 +249,49 @@
     function afficherCalendrier() {
       const annee = moisAffiche.getFullYear(), mois = moisAffiche.getMonth();
       document.getElementById("mois").textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-      const grille = document.getElementById("cal-grille");
-      grille.textContent = "";
-      const premier = new Date(annee, mois, 1);
-      const decalage = (premier.getDay() + 6) % 7;
-      const nombreJours = new Date(annee, mois + 1, 0).getDate();
-      const aujourdHui = dateISO(new Date());
+      const grille = document.getElementById("cal-grille"); grille.textContent = "";
+      const premier = new Date(annee, mois, 1), decalage = (premier.getDay() + 6) % 7;
+      const nombreJours = new Date(annee, mois + 1, 0).getDate(), aujourdHui = dateISO(new Date());
       const nombreCases = Math.ceil((decalage + nombreJours) / 7) * 7;
       for (let i = 0; i < nombreCases; i++) {
-        const jour = i - decalage + 1;
-        const date = new Date(annee, mois, jour);
-        const iso = dateISO(date);
-        const dansMois = jour >= 1 && jour <= nombreJours;
+        const jour = i - decalage + 1, date = new Date(annee, mois, jour), iso = dateISO(date), dansMois = jour >= 1 && jour <= nombreJours;
         const bouton = creer("button", "jour" + (dansMois ? "" : " hors-mois") + (iso === aujourdHui ? " aujourdhui" : "") + (iso === dateChoisie ? " selectionne" : ""), String(date.getDate()));
-        bouton.type = "button";
-        bouton.setAttribute("aria-label", dateLocale(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
-        bouton.setAttribute("aria-pressed", String(iso === dateChoisie));
+        bouton.type = "button"; bouton.setAttribute("aria-label", dateLocale(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" })); bouton.setAttribute("aria-pressed", String(iso === dateChoisie));
         const duJour = taches.filter(t => t.date === iso);
         if (duJour.length) {
           const points = creer("span", "nombre-taches");
           [...new Set(duJour.map(t => t.liste))].forEach(type => points.appendChild(creer("i", "point" + (type === "pro" ? " pro" : ""))));
-          bouton.appendChild(points);
-          bouton.title = duJour.length + (duJour.length > 1 ? " tâches" : " tâche");
+          bouton.appendChild(points); bouton.title = duJour.length + (duJour.length > 1 ? " tâches" : " tâche");
         }
-        bouton.onclick = () => choisirDate(iso);
-        grille.appendChild(bouton);
+        bouton.onclick = () => choisirDate(iso); grille.appendChild(bouton);
       }
     }
     function afficher() {
       afficherCalendrier();
-      const optionsDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
-      const titreDate = dateLocale(dateChoisie, optionsDate);
+      const optionsDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" }, titreDate = dateLocale(dateChoisie, optionsDate);
       document.getElementById("date").textContent = titreDate.charAt(0).toUpperCase() + titreDate.slice(1);
       document.getElementById("date-selectionnee").textContent = "Tâches du " + titreDate + " — ajoutez une tâche pour cette date.";
       FILTRES.forEach(f => refs["filtre-" + f.cle].setAttribute("aria-pressed", String(filtre === f.cle)));
       let faitesTotal = 0, total = 0;
       LISTES.forEach(L => {
-        const toutes = taches.filter(t => t.liste === L.cle && t.date === dateChoisie);
-        const faites = toutes.filter(t => t.fait).length;
+        const toutes = taches.filter(t => t.liste === L.cle && t.date === dateChoisie), faites = toutes.filter(t => t.fait).length;
         faitesTotal += faites; total += toutes.length;
         refs[L.cle].compteur.textContent = faites + "/" + toutes.length;
         refs[L.cle].remplissage.style.width = (toutes.length ? Math.round(100 * faites / toutes.length) : 0) + "%";
         const vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
         vues.sort((a, b) => (a.fait - b.fait) || (b.important - a.important) || (a.ts - b.ts));
-        const ul = refs[L.cle].ul;
-        ul.textContent = "";
+        const ul = refs[L.cle].ul; ul.textContent = "";
         if (!vues.length) {
           let msg = "Rien pour l'instant. Ajoutez votre première tâche " + L.titre.toLowerCase() + ".";
           if (toutes.length && filtre === "afaire") msg = "Tout est fait ici.";
           if (toutes.length && filtre === "faites") msg = "Aucune tâche terminée pour l'instant.";
-          ul.appendChild(creer("p", "vide", msg));
-          return;
+          ul.appendChild(creer("p", "vide", msg)); return;
         }
         vues.forEach(t => ul.appendChild(ligne(t)));
       });
       document.getElementById("total").textContent = faitesTotal + "/" + total;
     }
-    construire();
-    afficher();
+    construire(); afficher();
   </script>
 </body>
 </html>
