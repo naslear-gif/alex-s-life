@@ -2,314 +2,48 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fce8ef">
   <title>Ma journée</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <style>
-    :root {
-      --bg: #fce8ef; --surface: #fff8fa; --fg: #3a2630; --muted: #806775; --line: #edced8;
-      --perso: #0d7a6b; --perso-soft: #dff3ef; --pro: #3a4fc4; --pro-soft: #e3e7fb;
-      --star: #d98b0b; --danger: #b3382c; --selection: #f4c8d8;
-      --titre: "Space Grotesk", "Inter", system-ui, sans-serif;
-      --texte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #21171c; --surface: #2b2026; --fg: #f5eaf0; --muted: #c1aab5; --line: #493640;
-        --perso: #4cc9b4; --perso-soft: #17332f; --pro: #a5b0ff; --pro-soft: #222a52;
-        --star: #f0b24a; --danger: #ef8579; --selection: #563747; color-scheme: dark;
-      }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--texte); font-size: 15px; line-height: 1.5; padding: 28px 16px 80px; }
-    main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
-    h1 { font-family: var(--titre); font-weight: 700; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.1; margin: 0; text-wrap: balance; }
-    .sous-titre { color: var(--muted); margin: 6px 0 0; }
-    .total { text-align: right; font-variant-numeric: tabular-nums; }
-    .total b { font-family: var(--titre); font-size: 1.6rem; font-weight: 700; }
-    .total span { display: block; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
-    .calendrier { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-    .cal-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .cal-entete h2 { font-family: var(--titre); font-size: 1.2rem; margin: 0; text-transform: capitalize; }
-    .cal-commandes { display: flex; align-items: center; gap: 8px; }
-    .cal-commandes button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 10px; }
-    .cal-commandes .aujourdhui { font-size: .85rem; }
-    .cal-jours, .cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-    .cal-jours { margin-bottom: 5px; }
-    .cal-jours span { text-align: center; color: var(--muted); font-size: .78rem; font-weight: 600; padding: 5px 0; }
-    .jour { position: relative; min-height: 46px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
-    .jour:hover { background: var(--bg); }
-    .jour.hors-mois { color: var(--muted); opacity: .58; }
-    .jour.aujourdhui { border-color: var(--perso); font-weight: 700; }
-    .jour.selectionne { background: var(--selection); border-color: var(--perso); font-weight: 700; }
-    .jour .nombre-taches { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); display: flex; gap: 3px; }
-    .jour .point { width: 5px; height: 5px; border-radius: 50%; background: var(--perso); }
-    .jour .point.pro { background: var(--pro); }
-    .cal-legende { display: flex; gap: 14px; color: var(--muted); font-size: .78rem; margin-top: 12px; }
-    .cal-legende span { display: inline-flex; align-items: center; gap: 5px; }
-    .pastille { width: 8px; height: 8px; border-radius: 50%; background: var(--perso); }
-    .pastille.pro { background: var(--pro); }
-    .date-selectionnee { color: var(--muted); margin: -10px 0 0; font-size: .9rem; }
-    .filtres { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filtres button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 500; cursor: pointer; }
-    .filtres button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-    .listes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
-    @media (max-width: 720px) { .listes { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 420px) { .calendrier { padding: 12px; } .jour { min-height: 40px; } .cal-commandes { gap: 4px; } .cal-commandes button { padding: 5px 7px; } }
-    section { --c: var(--perso); --doux: var(--perso-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    section.pro { --c: var(--pro); --doux: var(--pro-soft); }
-    .entete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    h2 { font-family: var(--titre); font-size: 1.25rem; margin: 0; color: var(--c); }
-    .compteur { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-    .barre { height: 6px; border-radius: 3px; background: var(--doux); overflow: hidden; }
-    .barre i { display: block; height: 100%; width: 0; background: var(--c); transition: width 0.3s ease; }
-    form.ajout { display: flex; flex-wrap: wrap; gap: 8px; }
-    input[type=text], input[type=date], select { min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
-    form.ajout input[type=text] { flex: 1 1 130px; }
-    form.ajout input.tag-saisie { flex: 0 1 110px; }
-    form.ajout select, form.ajout input[type=date] { flex: 0 1 auto; max-width: 100%; }
-    input::placeholder { color: var(--muted); }
-    button { font: inherit; cursor: pointer; }
-    form.ajout button { border: 0; border-radius: 8px; background: var(--c); color: var(--surface); font-weight: 600; padding: 0 16px; }
-    :focus-visible { outline: 2px solid var(--perso); outline-offset: 2px; }
-    ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-    li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
-    li:first-child { border-top: 0; }
-    li input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 2px 0 0; border: 2px solid var(--c); border-radius: 6px; cursor: pointer; display: grid; place-content: center; }
-    li input[type=checkbox]:checked { background: var(--c); }
-    li input[type=checkbox]:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
-    .contenu-tache { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
-    .texte { min-width: 0; overflow-wrap: anywhere; cursor: text; }
-    li.fait .texte { color: var(--muted); text-decoration: line-through; }
-    .tag, .priorite { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: .72rem; font-weight: 600; overflow-wrap: anywhere; }
-    .tag { background: var(--doux); color: var(--c); }
-    .priorite-haute { background: #fce0dc; color: #a52c20; }
-    .priorite-moyenne { background: #fff0c2; color: #795300; }
-    .priorite-faible { background: #e5e9ed; color: #59636d; }
-    @media (prefers-color-scheme: dark) {
-      .priorite-haute { background: #4b2928; color: #ffaaa1; }
-      .priorite-moyenne { background: #493b20; color: #f5d477; }
-      .priorite-faible { background: #343c44; color: #c1cbd4; }
-    }
-    li input.edition { padding: 4px 8px; }
-    .actions { display: flex; gap: 2px; flex: none; }
-    .actions button { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 3px 6px; border-radius: 6px; }
-    .actions button:hover { color: var(--fg); }
-    .actions .suppr:hover { color: var(--danger); }
-    .actions .etoile[aria-pressed="true"] { color: var(--star); }
-    .vide { color: var(--muted); margin: 6px 0 2px; }
-    .pied { display: flex; justify-content: flex-end; }
-    .pied button { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 0; font-size: 0.85rem; }
-    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 18px #0002; z-index: 2; }
-    .toast[hidden] { display: none; }
-    .toast button { border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; padding: 0; }
-    @media (prefers-reduced-motion: reduce) { .barre i { transition: none; } }
+    :root {--bg:#fce8ef;--surface:#fff8fa;--fg:#3a2630;--muted:#806775;--line:#edced8;--perso:#0d7a6b;--perso-soft:#dff3ef;--pro:#3a4fc4;--pro-soft:#e3e7fb;--star:#d98b0b;--danger:#b3382c;--selection:#f4c8d8;--titre:"Space Grotesk","Inter",system-ui,sans-serif;--texte:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+    @media (prefers-color-scheme:dark){:root{--bg:#21171c;--surface:#2b2026;--fg:#f5eaf0;--muted:#c1aab5;--line:#493640;--perso:#4cc9b4;--perso-soft:#17332f;--pro:#a5b0ff;--pro-soft:#222a52;--star:#f0b24a;--danger:#ef8579;--selection:#563747;color-scheme:dark}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--texte);font-size:15px;line-height:1.5;padding:28px 16px calc(92px + env(safe-area-inset-bottom))}button,input,select{font:inherit}button{cursor:pointer}main{max-width:1040px;margin:0 auto}
+    .vue{display:none}.vue.active{display:flex;flex-direction:column;gap:22px}header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}h1{font-family:var(--titre);font-weight:700;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.1;margin:0;text-wrap:balance}.sous-titre{color:var(--muted);margin:6px 0 0}.total{text-align:right;font-variant-numeric:tabular-nums}.total b{font-family:var(--titre);font-size:1.6rem}.total span{display:block;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+    .accueil-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media(max-width:720px){.accueil-grille{grid-template-columns:1fr}}.carte{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}.carte h2{font-family:var(--titre);font-size:1.2rem;margin:0 0 12px;color:var(--fg)}.progression{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.progression i{display:block;height:100%;width:0;background:var(--perso);transition:width .3s}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.stat{border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-family:var(--titre);font-size:1.35rem}.stat span{color:var(--muted);font-size:.78rem}.resume-liste{list-style:none;margin:0;padding:0}.resume-liste li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}.resume-liste li:first-child{border-top:0}.resume-liste span:last-child{color:var(--muted)}
+    .calendrier{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}.cal-entete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.cal-entete h2{font-family:var(--titre);font-size:1.2rem;margin:0;text-transform:capitalize}.cal-commandes{display:flex;align-items:center;gap:8px}.cal-commandes button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px}.cal-commandes .aujourdhui{font-size:.85rem}.cal-jours,.cal-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal-jours{margin-bottom:5px}.cal-jours span{text-align:center;color:var(--muted);font-size:.78rem;font-weight:600;padding:5px 0}.jour{position:relative;min-height:46px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--fg)}.jour:hover{background:var(--bg)}.jour.hors-mois{color:var(--muted);opacity:.58}.jour.aujourdhui{border-color:var(--perso);font-weight:700}.jour.selectionne{background:var(--selection);border-color:var(--perso);font-weight:700}.jour .nombre-taches{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;gap:3px}.jour .point{width:5px;height:5px;border-radius:50%;background:var(--perso)}.jour .point.pro{background:var(--pro)}.cal-legende{display:flex;gap:14px;color:var(--muted);font-size:.78rem;margin-top:12px}.cal-legende span{display:inline-flex;align-items:center;gap:5px}.pastille{width:8px;height:8px;border-radius:50%;background:var(--perso)}.pastille.pro{background:var(--pro)}.date-selectionnee{color:var(--muted);margin:-10px 0 0;font-size:.9rem}.bouton-date{border:0;border-radius:999px;background:var(--fg);color:var(--bg);padding:8px 14px;font-weight:600}
+    .filtres{display:flex;flex-wrap:wrap;gap:8px}.filtres button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 14px;font-weight:500}.filtres button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}.listes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}@media(max-width:720px){.listes{grid-template-columns:minmax(0,1fr)}}section.tache-section{--c:var(--perso);--doux:var(--perso-soft);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}section.tache-section.pro{--c:var(--pro);--doux:var(--pro-soft)}.entete{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.entete h2{font-family:var(--titre);font-size:1.25rem;margin:0;color:var(--c)}.compteur{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}.barre{height:6px;border-radius:3px;background:var(--doux);overflow:hidden}.barre i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}form.ajout{display:flex;flex-wrap:wrap;gap:8px}input[type=text],input[type=date],select{min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}form.ajout input[type=text]{flex:1 1 130px}form.ajout input.tag-saisie{flex:0 1 110px}form.ajout select,form.ajout input[type=date]{flex:0 1 auto;max-width:100%}input::placeholder{color:var(--muted)}form.ajout button{border:0;border-radius:8px;background:var(--c);color:var(--surface);font-weight:600;padding:0 16px}:focus-visible{outline:2px solid var(--perso);outline-offset:2px}ul.taches{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}li.tache{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}li.tache:first-child{border-top:0}li.tache input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--c);border-radius:6px;display:grid;place-content:center;cursor:pointer}li.tache input[type=checkbox]:checked{background:var(--c)}li.tache input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--surface);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}.contenu-tache{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}.texte{min-width:0;overflow-wrap:anywhere;cursor:text}li.tache.fait .texte{color:var(--muted);text-decoration:line-through}.tag,.priorite{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:600;overflow-wrap:anywhere}.tag{background:var(--doux);color:var(--c)}.priorite-haute{background:#fce0dc;color:#a52c20}.priorite-moyenne{background:#fff0c2;color:#795300}.priorite-faible{background:#e5e9ed;color:#59636d}@media(prefers-color-scheme:dark){.priorite-haute{background:#4b2928;color:#ffaaa1}.priorite-moyenne{background:#493b20;color:#f5d477}.priorite-faible{background:#343c44;color:#c1cbd4}}li.tache input.edition{padding:4px 8px}.actions{display:flex;gap:2px;flex:none}.actions button{border:0;background:none;color:var(--muted);font-size:1.1rem;line-height:1;padding:3px 6px;border-radius:6px}.actions button:hover{color:var(--fg)}.actions .suppr:hover{color:var(--danger)}.actions .etoile[aria-pressed="true"]{color:var(--star)}.vide{color:var(--muted);margin:6px 0 2px}.pied{display:flex;justify-content:flex-end}.pied button{border:0;background:none;color:var(--muted);text-decoration:underline;padding:0;font-size:.85rem}
+    .navigation{position:fixed;z-index:20;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 32px),420px);height:68px;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 32px rgba(58,38,48,.16);backdrop-filter:blur(14px)}.nav-bouton{height:100%;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px}.nav-bouton svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav-bouton span{font-size:.72rem;font-weight:600}.nav-bouton[aria-selected="true"]{color:var(--fg)}.toast{position:fixed;z-index:30;left:50%;bottom:92px;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px}.toast[hidden]{display:none}.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0}@media(max-width:420px){body{padding-inline:12px}.calendrier{padding:12px}.jour{min-height:40px}.cal-commandes{gap:4px}.cal-commandes button{padding:5px 7px}.stats{gap:6px}.stat{padding:9px}}@media(prefers-reduced-motion:reduce){.barre i,.progression i{transition:none}}
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <div><h1 id="date"></h1><p class="sous-titre">Ce que j'ai à faire ce jour-là.</p></div>
-      <div class="total"><b id="total">0/0</b><span>tâches faites</span></div>
-    </header>
-    <section class="calendrier" aria-label="Calendrier des tâches">
-      <div class="cal-entete"><h2 id="mois"></h2><div class="cal-commandes">
-        <button type="button" id="mois-precedent" aria-label="Mois précédent">‹</button>
-        <button type="button" class="aujourdhui" id="aller-aujourdhui">Aujourd'hui</button>
-        <button type="button" id="mois-suivant" aria-label="Mois suivant">›</button>
-      </div></div>
-      <div class="cal-jours" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
-      <div class="cal-grille" id="cal-grille" role="group" aria-label="Choisir une date"></div>
-      <div class="cal-legende" aria-label="Légende"><span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span></div>
-    </section>
-    <p class="date-selectionnee" id="date-selectionnee"></p>
-    <div class="filtres" id="filtres" role="group" aria-label="Filtrer les tâches"></div>
-    <div class="listes" id="listes"></div>
-    <div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées de ce jour</button></div>
+    <section id="vue-accueil" class="vue" role="tabpanel" aria-label="Accueil"><header><div><h1>Bonjour</h1><p class="sous-titre" id="accueil-date"></p></div><div class="total"><b id="total-aujourdhui">0/0</b><span>aujourd'hui</span></div></header><div class="accueil-grille"><article class="carte"><h2>Progression du jour</h2><div class="progression"><i id="progression-aujourdhui"></i></div><div class="stats"><div class="stat"><b id="stat-restantes">0</b><span>À faire</span></div><div class="stat"><b id="stat-faites">0</b><span>Terminées</span></div><div class="stat"><b id="stat-total">0</b><span>Total</span></div></div></article><article class="carte"><h2>Cette semaine</h2><ul class="resume-liste" id="resume-semaine"></ul></article></div><article class="carte"><h2>Prochaines tâches</h2><ul class="resume-liste" id="prochaines-taches"></ul></article></section>
+    <section id="vue-taches" class="vue" role="tabpanel" aria-label="Tâches"><header><div><h1 id="date-taches"></h1><p class="sous-titre">Ce que j'ai à faire ce jour-là.</p></div><div class="total"><b id="total">0/0</b><span>tâches faites</span></div></header><p class="date-selectionnee" id="date-selectionnee"></p><div class="filtres" id="filtres" role="group" aria-label="Filtrer les tâches"></div><div class="listes" id="listes"></div><div class="pied"><button type="button" id="nettoyer">Supprimer les tâches terminées de ce jour</button></div></section>
+    <section id="vue-calendrier" class="vue" role="tabpanel" aria-label="Calendrier"><header><div><h1>Calendrier</h1><p class="sous-titre">Retrouvez vos tâches par date.</p></div></header><div class="calendrier" aria-label="Calendrier des tâches"><div class="cal-entete"><h2 id="mois"></h2><div class="cal-commandes"><button type="button" id="mois-precedent" aria-label="Mois précédent">‹</button><button type="button" class="aujourdhui" id="aller-aujourdhui">Aujourd'hui</button><button type="button" id="mois-suivant" aria-label="Mois suivant">›</button></div></div><div class="cal-jours" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div><div class="cal-grille" id="cal-grille" role="group" aria-label="Choisir une date"></div><div class="cal-legende" aria-label="Légende"><span><i class="pastille"></i>Perso</span><span><i class="pastille pro"></i>Pro</span></div></div><article class="carte"><h2 id="titre-date-calendrier"></h2><ul class="resume-liste" id="resume-date-calendrier"></ul><button type="button" class="bouton-date" id="voir-taches-date">Voir les tâches de cette date</button></article></section>
   </main>
+  <nav class="navigation" role="tablist" aria-label="Navigation principale"><button class="nav-bouton" type="button" id="nav-taches" role="tab" aria-controls="vue-taches" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="m7.5 12 3 3 6-6"></path></svg><span>Tâches</span></button><button class="nav-bouton" type="button" id="nav-accueil" role="tab" aria-controls="vue-accueil" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg><span>Accueil</span></button><button class="nav-bouton" type="button" id="nav-calendrier" role="tab" aria-controls="vue-calendrier" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4M17 3v4M3 10h18"></path></svg><span>Calendrier</span></button></nav>
   <div class="toast" id="toast" role="status" hidden><span id="toast-texte"></span><button type="button" id="annuler">Annuler</button></div>
   <script>
-    const LISTES = [{ cle: "perso", titre: "Perso" }, { cle: "pro", titre: "Pro" }];
-    const FILTRES = [{ cle: "toutes", titre: "Toutes" }, { cle: "afaire", titre: "À faire" }, { cle: "faites", titre: "Faites" }];
-    const PRIORITES = { haute: 0, moyenne: 1, faible: 2 };
-    const maintenant = new Date();
-    let taches = charger();
-    let filtre = "toutes";
-    let dateChoisie = dateISO(maintenant);
-    let moisAffiche = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
-    let enEdition = null, supprimees = null, minuteur = null;
-    const refs = {};
-
-    function dateISO(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-    function dateLocale(iso, options) {
-      const [annee, mois, jour] = iso.split("-").map(Number);
-      return new Date(annee, mois - 1, jour).toLocaleDateString("fr-FR", options);
-    }
-    function nouvelId() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-    function charger() {
-      let brut = [];
-      try { brut = JSON.parse(localStorage.getItem("taches") || "[]"); } catch (e) {}
-      if (!Array.isArray(brut)) brut = [];
-      const aujourdHui = dateISO(new Date());
-      return brut.map((x, i) => ({
-        id: x.id || nouvelId(), texte: String(x.texte || ""), tag: String(x.tag || ""),
-        priorite: ["haute", "moyenne", "faible"].includes(x.priorite) ? x.priorite : "moyenne",
-        liste: x.liste === "pro" ? "pro" : "perso", fait: !!x.fait, important: !!x.important,
-        ts: x.ts || Date.now() + i, date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : aujourdHui
-      }));
-    }
-    function sauver() { try { localStorage.setItem("taches", JSON.stringify(taches)); } catch (e) {} afficher(); }
-    function creer(tag, classe, texte) {
-      const n = document.createElement(tag);
-      if (classe) n.className = classe;
-      if (texte != null) n.textContent = texte;
-      return n;
-    }
-    function choisirDate(iso) {
-      dateChoisie = iso;
-      const [a, m] = iso.split("-").map(Number);
-      moisAffiche = new Date(a, m - 1, 1);
-      afficher();
-    }
-    function construireCalendrier() {
-      document.getElementById("mois-precedent").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() - 1, 1); afficher(); };
-      document.getElementById("mois-suivant").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() + 1, 1); afficher(); };
-      document.getElementById("aller-aujourdhui").onclick = () => choisirDate(dateISO(new Date()));
-    }
-    function construire() {
-      construireCalendrier();
-      FILTRES.forEach(f => {
-        const b = creer("button", null, f.titre); b.type = "button";
-        b.onclick = () => { filtre = f.cle; afficher(); };
-        refs["filtre-" + f.cle] = b; document.getElementById("filtres").appendChild(b);
-      });
-      const zone = document.getElementById("listes");
-      LISTES.forEach(L => {
-        const section = creer("section", L.cle), entete = creer("div", "entete"), compteur = creer("span", "compteur");
-        entete.append(creer("h2", null, L.titre), compteur);
-        const barre = creer("div", "barre"), remplissage = creer("i"); barre.appendChild(remplissage);
-        const form = creer("form", "ajout");
-        const champ = creer("input"); champ.type = "text"; champ.placeholder = "Ajouter une tâche"; champ.setAttribute("aria-label", champ.placeholder); champ.autocomplete = "off";
-        const tag = creer("input", "tag-saisie"); tag.type = "text"; tag.placeholder = "Tag (facultatif)"; tag.setAttribute("aria-label", "Tag facultatif"); tag.autocomplete = "off";
-        const priorite = creer("select"); priorite.setAttribute("aria-label", "Degré d'importance");
-        [["haute", "Haute"], ["moyenne", "Moyenne"], ["faible", "Faible"]].forEach(([v, libelle]) => { const o = creer("option", null, libelle); o.value = v; priorite.appendChild(o); });
-        priorite.value = "moyenne";
-        const choixDate = creer("select"); choixDate.setAttribute("aria-label", "Date de la tâche");
-        [["selection", "Date sélectionnée"], ["aujourdhui", "Aujourd'hui"], ["demain", "Demain"], ["autre", "Autre date…"]].forEach(([v, libelle]) => { const o = creer("option", null, libelle); o.value = v; choixDate.appendChild(o); });
-        const datePerso = creer("input"); datePerso.type = "date"; datePerso.setAttribute("aria-label", "Choisir une autre date"); datePerso.hidden = true;
-        choixDate.onchange = () => { datePerso.hidden = choixDate.value !== "autre"; if (!datePerso.hidden && !datePerso.value) datePerso.value = dateChoisie; };
-        const bouton = creer("button", null, "Ajouter"); bouton.type = "submit";
-        form.append(champ, tag, priorite, choixDate, datePerso, bouton);
-        form.onsubmit = (e) => {
-          e.preventDefault();
-          const texte = champ.value.trim();
-          if (!texte) { champ.focus(); return; }
-          let date = dateChoisie;
-          if (choixDate.value === "aujourdhui") date = dateISO(new Date());
-          if (choixDate.value === "demain") { const demain = new Date(); demain.setDate(demain.getDate() + 1); date = dateISO(demain); }
-          if (choixDate.value === "autre") {
-            if (!datePerso.value) { datePerso.focus(); return; }
-            date = datePerso.value;
-          }
-          taches.push({ id: nouvelId(), texte, tag: tag.value.trim(), priorite: priorite.value, liste: L.cle, fait: false, important: false, ts: Date.now(), date });
-          champ.value = ""; tag.value = ""; priorite.value = "moyenne"; choixDate.value = "selection"; datePerso.hidden = true; datePerso.value = "";
-          choisirDate(date); champ.focus();
-        };
-        const ul = creer("ul"); section.append(entete, barre, form, ul); zone.appendChild(section);
-        refs[L.cle] = { compteur, remplissage, ul };
-      });
-    }
-    function ligne(t) {
-      const li = creer("li", t.fait ? "fait" : "");
-      const case_ = creer("input"); case_.type = "checkbox"; case_.checked = t.fait;
-      case_.setAttribute("aria-label", "Terminer : " + t.texte); case_.onchange = () => { t.fait = case_.checked; sauver(); }; li.appendChild(case_);
-      if (enEdition === t.id) {
-        const champ = creer("input", "edition"); champ.type = "text"; champ.value = t.texte; champ.setAttribute("aria-label", "Modifier la tâche");
-        champ.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); valider(t, champ.value); } if (e.key === "Escape") { enEdition = null; afficher(); } };
-        champ.onblur = () => valider(t, champ.value); li.appendChild(champ);
-        requestAnimationFrame(() => { champ.focus(); champ.select(); }); return li;
-      }
-      const contenu = creer("div", "contenu-tache");
-      const texte = creer("span", "texte", t.texte); texte.title = "Double-clic pour modifier"; texte.ondblclick = () => { enEdition = t.id; afficher(); }; contenu.appendChild(texte);
-      if (t.tag) contenu.appendChild(creer("span", "tag", t.tag));
-      const libellesPriorite = { haute: "Haute", moyenne: "Moyenne", faible: "Faible" };
-      const prioriteBadge = creer("span", "priorite priorite-" + t.priorite, libellesPriorite[t.priorite]);
-      prioriteBadge.setAttribute("aria-label", "Importance : " + libellesPriorite[t.priorite]);
-      contenu.appendChild(prioriteBadge);
-      li.appendChild(contenu);
-      const actions = creer("div", "actions");
-      const etoile = creer("button", "etoile", t.important ? "★" : "☆");
-      etoile.type = "button"; etoile.setAttribute("aria-pressed", String(t.important)); etoile.setAttribute("aria-label", "Marquer comme important"); etoile.title = "Important"; etoile.onclick = () => { t.important = !t.important; sauver(); };
-      const crayon = creer("button", null, "✎"); crayon.type = "button"; crayon.setAttribute("aria-label", "Modifier"); crayon.title = "Modifier"; crayon.onclick = () => { enEdition = t.id; afficher(); };
-      const croix = creer("button", "suppr", "×"); croix.type = "button"; croix.setAttribute("aria-label", "Supprimer " + t.texte); croix.title = "Supprimer"; croix.onclick = () => retirer([t], "Tâche supprimée");
-      actions.append(etoile, crayon, croix); li.appendChild(actions); return li;
-    }
-    function valider(t, valeur) { if (enEdition !== t.id) return; enEdition = null; const v = valeur.trim(); if (v) t.texte = v; sauver(); }
-    function retirer(liste, message) {
-      if (!liste.length) return;
-      const ids = liste.map(t => t.id); supprimees = liste; taches = taches.filter(t => !ids.includes(t.id)); sauver(); montrerToast(message);
-    }
-    function montrerToast(message) {
-      document.getElementById("toast-texte").textContent = message; document.getElementById("toast").hidden = false; clearTimeout(minuteur);
-      minuteur = setTimeout(() => { document.getElementById("toast").hidden = true; supprimees = null; }, 6000);
-    }
-    document.getElementById("annuler").onclick = () => {
-      if (supprimees) taches = taches.concat(supprimees); supprimees = null;
-      document.getElementById("toast").hidden = true; clearTimeout(minuteur); sauver();
-    };
-    document.getElementById("nettoyer").onclick = () => {
-      const faites = taches.filter(t => t.date === dateChoisie && t.fait);
-      retirer(faites, faites.length + (faites.length > 1 ? " tâches supprimées" : " tâche supprimée"));
-    };
-    function afficherCalendrier() {
-      const annee = moisAffiche.getFullYear(), mois = moisAffiche.getMonth();
-      document.getElementById("mois").textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-      const grille = document.getElementById("cal-grille"); grille.textContent = "";
-      const premier = new Date(annee, mois, 1), decalage = (premier.getDay() + 6) % 7;
-      const nombreJours = new Date(annee, mois + 1, 0).getDate(), aujourdHui = dateISO(new Date());
-      const nombreCases = Math.ceil((decalage + nombreJours) / 7) * 7;
-      for (let i = 0; i < nombreCases; i++) {
-        const jour = i - decalage + 1, date = new Date(annee, mois, jour), iso = dateISO(date), dansMois = jour >= 1 && jour <= nombreJours;
-        const bouton = creer("button", "jour" + (dansMois ? "" : " hors-mois") + (iso === aujourdHui ? " aujourdhui" : "") + (iso === dateChoisie ? " selectionne" : ""), String(date.getDate()));
-        bouton.type = "button"; bouton.setAttribute("aria-label", dateLocale(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" })); bouton.setAttribute("aria-pressed", String(iso === dateChoisie));
-        const duJour = taches.filter(t => t.date === iso);
-        if (duJour.length) {
-          const points = creer("span", "nombre-taches");
-          [...new Set(duJour.map(t => t.liste))].forEach(type => points.appendChild(creer("i", "point" + (type === "pro" ? " pro" : ""))));
-          bouton.appendChild(points); bouton.title = duJour.length + (duJour.length > 1 ? " tâches" : " tâche");
-        }
-        bouton.onclick = () => choisirDate(iso); grille.appendChild(bouton);
-      }
-    }
-    function afficher() {
-      afficherCalendrier();
-      const optionsDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" }, titreDate = dateLocale(dateChoisie, optionsDate);
-      document.getElementById("date").textContent = titreDate.charAt(0).toUpperCase() + titreDate.slice(1);
-      document.getElementById("date-selectionnee").textContent = "Tâches du " + titreDate + " — ajoutez une tâche pour cette date.";
-      FILTRES.forEach(f => refs["filtre-" + f.cle].setAttribute("aria-pressed", String(filtre === f.cle)));
-      let faitesTotal = 0, total = 0;
-      LISTES.forEach(L => {
-        const toutes = taches.filter(t => t.liste === L.cle && t.date === dateChoisie), faites = toutes.filter(t => t.fait).length;
-        faitesTotal += faites; total += toutes.length;
-        refs[L.cle].compteur.textContent = faites + "/" + toutes.length;
-        refs[L.cle].remplissage.style.width = (toutes.length ? Math.round(100 * faites / toutes.length) : 0) + "%";
-        const vues = toutes.filter(t => filtre === "toutes" || (filtre === "afaire" ? !t.fait : t.fait));
-        vues.sort((a, b) => (a.fait - b.fait) || ((PRIORITES[a.priorite] ?? 1) - (PRIORITES[b.priorite] ?? 1)) || (b.important - a.important) || (a.ts - b.ts));
-        const ul = refs[L.cle].ul; ul.textContent = "";
-        if (!vues.length) {
-          let msg = "Rien pour l'instant. Ajoutez votre première tâche " + L.titre.toLowerCase() + ".";
-          if (toutes.length && filtre === "afaire") msg = "Tout est fait ici.";
-          if (toutes.length && filtre === "faites") msg = "Aucune tâche terminée pour l'instant.";
-          ul.appendChild(creer("p", "vide", msg)); return;
-        }
-        vues.forEach(t => ul.appendChild(ligne(t)));
-      });
-      document.getElementById("total").textContent = faitesTotal + "/" + total;
-    }
-    construire(); afficher();
+    const LISTES=[{cle:"perso",titre:"Perso"},{cle:"pro",titre:"Pro"}],FILTRES=[{cle:"toutes",titre:"Toutes"},{cle:"afaire",titre:"À faire"},{cle:"faites",titre:"Faites"}],PRIORITES={haute:0,moyenne:1,faible:2};
+    const maintenant=new Date();let taches=charger(),filtre="toutes",dateChoisie=dateISO(maintenant),moisAffiche=new Date(maintenant.getFullYear(),maintenant.getMonth(),1),enEdition=null,supprimees=null,minuteur=null,vueActive="accueil";const refs={};
+    function dateISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}function dateLocale(iso,options){const[a,m,j]=iso.split("-").map(Number);return new Date(a,m-1,j).toLocaleDateString("fr-FR",options)}function nouvelId(){return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+    function charger(){let brut=[];try{brut=JSON.parse(localStorage.getItem("taches")||"[]") }catch(e){}if(!Array.isArray(brut))brut=[];const aujourdHui=dateISO(new Date());return brut.map((x,i)=>({id:x.id||nouvelId(),texte:String(x.texte||""),tag:String(x.tag||""),priorite:["haute","moyenne","faible"].includes(x.priorite)?x.priorite:"moyenne",liste:x.liste==="pro"?"pro":"perso",fait:!!x.fait,important:!!x.important,ts:x.ts||Date.now()+i,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:aujourdHui}))}
+    function sauver(){try{localStorage.setItem("taches",JSON.stringify(taches))}catch(e){}afficher()}function creer(tag,classe,texte){const n=document.createElement(tag);if(classe)n.className=classe;if(texte!=null)n.textContent=texte;return n}function choisirDate(iso){dateChoisie=iso;const[a,m]=iso.split("-").map(Number);moisAffiche=new Date(a,m-1,1);afficher()}
+    function changerVue(nom){vueActive=nom;document.querySelectorAll(".vue").forEach(v=>v.classList.remove("active"));document.getElementById("vue-"+nom).classList.add("active");document.querySelectorAll(".nav-bouton").forEach(b=>b.setAttribute("aria-selected",String(b.id===("nav-"+nom))));window.scrollTo({top:0,behavior:"smooth"})}
+    function construireCalendrier(){document.getElementById("mois-precedent").onclick=()=>{moisAffiche=new Date(moisAffiche.getFullYear(),moisAffiche.getMonth()-1,1);afficher()};document.getElementById("mois-suivant").onclick=()=>{moisAffiche=new Date(moisAffiche.getFullYear(),moisAffiche.getMonth()+1,1);afficher()};document.getElementById("aller-aujourdhui").onclick=()=>choisirDate(dateISO(new Date()));document.getElementById("voir-taches-date").onclick=()=>changerVue("taches")}
+    function construire(){construireCalendrier();document.getElementById("nav-accueil").onclick=()=>changerVue("accueil");document.getElementById("nav-taches").onclick=()=>changerVue("taches");document.getElementById("nav-calendrier").onclick=()=>changerVue("calendrier");FILTRES.forEach(f=>{const b=creer("button",null,f.titre);b.type="button";b.onclick=()=>{filtre=f.cle;afficher()};refs["filtre-"+f.cle]=b;document.getElementById("filtres").appendChild(b)});
+      const zone=document.getElementById("listes");LISTES.forEach(L=>{const section=creer("section","tache-section "+L.cle),entete=creer("div","entete"),compteur=creer("span","compteur");entete.append(creer("h2",null,L.titre),compteur);const barre=creer("div","barre"),remplissage=creer("i");barre.appendChild(remplissage);
+      const form=creer("form","ajout");const champ=creer("input");champ.type="text";champ.placeholder="Ajouter une tâche";champ.setAttribute("aria-label",champ.placeholder);champ.autocomplete="off";const tag=creer("input","tag-saisie");tag.type="text";tag.placeholder="Tag (facultatif)";tag.setAttribute("aria-label","Tag facultatif");tag.autocomplete="off";const priorite=creer("select");priorite.setAttribute("aria-label","Degré d'importance");[["haute","Haute"],["moyenne","Moyenne"],["faible","Faible"]].forEach(([v,libelle])=>{const o=creer("option",null,libelle);o.value=v;priorite.appendChild(o)});priorite.value="moyenne";const choixDate=creer("select");choixDate.setAttribute("aria-label","Date de la tâche");[["selection","Date sélectionnée"],["aujourdhui","Aujourd'hui"],["demain","Demain"],["autre","Autre date…"]].forEach(([v,libelle])=>{const o=creer("option",null,libelle);o.value=v;choixDate.appendChild(o)});const datePerso=creer("input");datePerso.type="date";datePerso.setAttribute("aria-label","Choisir une autre date");datePerso.hidden=true;choixDate.onchange=()=>{datePerso.hidden=choixDate.value!=="autre";if(!datePerso.hidden&&!datePerso.value)datePerso.value=dateChoisie};const bouton=creer("button",null,"Ajouter");bouton.type="submit";form.append(champ,tag,priorite,choixDate,datePerso,bouton);form.onsubmit=e=>{e.preventDefault();const texte=champ.value.trim();if(!texte){champ.focus();return}let date=dateChoisie;if(choixDate.value==="aujourdhui")date=dateISO(new Date());if(choixDate.value==="demain"){const demain=new Date();demain.setDate(demain.getDate()+1);date=dateISO(demain)}if(choixDate.value==="autre"){if(!datePerso.value){datePerso.focus();return}date=datePerso.value}taches.push({id:nouvelId(),texte,tag:tag.value.trim(),priorite:priorite.value,liste:L.cle,fait:false,important:false,ts:Date.now(),date});champ.value="";tag.value="";priorite.value="moyenne";choixDate.value="selection";datePerso.hidden=true;datePerso.value="";choisirDate(date);champ.focus()};const ul=creer("ul","taches");section.append(entete,barre,form,ul);zone.appendChild(section);refs[L.cle]={compteur,remplissage,ul}});changerVue("accueil")}
+    function ligne(t){const li=creer("li","tache "+(t.fait?"fait":""));const case_=creer("input");case_.type="checkbox";case_.checked=t.fait;case_.setAttribute("aria-label","Terminer : "+t.texte);case_.onchange=()=>{t.fait=case_.checked;sauver()};li.appendChild(case_);if(enEdition===t.id){const champ=creer("input","edition");champ.type="text";champ.value=t.texte;champ.setAttribute("aria-label","Modifier la tâche");champ.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();valider(t,champ.value)}if(e.key==="Escape"){enEdition=null;afficher()}};champ.onblur=()=>valider(t,champ.value);li.appendChild(champ);requestAnimationFrame(()=>{champ.focus();champ.select()});return li}const contenu=creer("div","contenu-tache");const texte=creer("span","texte",t.texte);texte.title="Double-clic pour modifier";texte.ondblclick=()=>{enEdition=t.id;afficher()};contenu.appendChild(texte);if(t.tag)contenu.appendChild(creer("span","tag",t.tag));const libelles={haute:"Haute",moyenne:"Moyenne",faible:"Faible"};const prioriteBadge=creer("span","priorite priorite-"+t.priorite,libelles[t.priorite]);prioriteBadge.setAttribute("aria-label","Importance : "+libelles[t.priorite]);contenu.appendChild(prioriteBadge);li.appendChild(contenu);const actions=creer("div","actions");const etoile=creer("button","etoile",t.important?"★":"☆");etoile.type="button";etoile.setAttribute("aria-pressed",String(t.important));etoile.setAttribute("aria-label","Marquer comme important");etoile.title="Important";etoile.onclick=()=>{t.important=!t.important;sauver()};const crayon=creer("button",null,"✎");crayon.type="button";crayon.setAttribute("aria-label","Modifier");crayon.title="Modifier";crayon.onclick=()=>{enEdition=t.id;afficher()};const croix=creer("button","suppr","×");croix.type="button";croix.setAttribute("aria-label","Supprimer "+t.texte);croix.title="Supprimer";croix.onclick=()=>retirer([t],"Tâche supprimée");actions.append(etoile,crayon,croix);li.appendChild(actions);return li}
+    function valider(t,valeur){if(enEdition!==t.id)return;enEdition=null;const v=valeur.trim();if(v)t.texte=v;sauver()}function retirer(liste,message){if(!liste.length)return;const ids=liste.map(t=>t.id);supprimees=liste;taches=taches.filter(t=>!ids.includes(t.id));sauver();montrerToast(message)}function montrerToast(message){document.getElementById("toast-texte").textContent=message;document.getElementById("toast").hidden=false;clearTimeout(minuteur);minuteur=setTimeout(()=>{document.getElementById("toast").hidden=true;supprimees=null},6000)}document.getElementById("annuler").onclick=()=>{if(supprimees)taches=taches.concat(supprimees);supprimees=null;document.getElementById("toast").hidden=true;clearTimeout(minuteur);sauver()};document.getElementById("nettoyer").onclick=()=>{const faites=taches.filter(t=>t.date===dateChoisie&&t.fait);retirer(faites,faites.length+(faites.length>1?" tâches supprimées":" tâche supprimée"))};
+    function afficherAccueil(){const iso=dateISO(new Date()),duJour=taches.filter(t=>t.date===iso),faites=duJour.filter(t=>t.fait).length,total=duJour.length;document.getElementById("accueil-date").textContent=dateLocale(iso,{weekday:"long",day:"numeric",month:"long",year:"numeric"});document.getElementById("total-aujourdhui").textContent=faites+"/"+total;document.getElementById("stat-restantes").textContent=total-faites;document.getElementById("stat-faites").textContent=faites;document.getElementById("stat-total").textContent=total;document.getElementById("progression-aujourdhui").style.width=(total?Math.round(100*faites/total):0)+"%";const semaine=creer("ul","resume-liste");for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const isoJour=dateISO(d),ts=taches.filter(t=>t.date===isoJour&&!t.fait).length,li=creer("li");li.append(creer("span",null,i===0?"Aujourd'hui":dateLocale(isoJour,{weekday:"short",day:"numeric"})),creer("span",null,ts+(ts>1?" tâches":" tâche")));semaine.appendChild(li)}const rs=document.getElementById("resume-semaine");rs.replaceWith(semaine);semaine.id="resume-semaine";const prochaines=taches.filter(t=>!t.fait&&t.date>=iso).sort((a,b)=>a.date.localeCompare(b.date)||PRIORITES[a.priorite]-PRIORITES[b.priorite]).slice(0,5),zone=document.getElementById("prochaines-taches");zone.textContent="";if(!prochaines.length){const li=creer("li");li.append(creer("span",null,"Aucune tâche à venir."),creer("span",null,""));zone.appendChild(li)}prochaines.forEach(t=>{const li=creer("li");li.append(creer("span",null,t.texte),creer("span",null,dateLocale(t.date,{day:"numeric",month:"short"})));zone.appendChild(li)})}
+    function afficherCalendrier(){const annee=moisAffiche.getFullYear(),mois=moisAffiche.getMonth();document.getElementById("mois").textContent=moisAffiche.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});const grille=document.getElementById("cal-grille");grille.textContent="";const premier=new Date(annee,mois,1),decalage=(premier.getDay()+6)%7,nombreJours=new Date(annee,mois+1,0).getDate(),aujourdHui=dateISO(new Date()),nombreCases=Math.ceil((decalage+nombreJours)/7)*7;for(let i=0;i<nombreCases;i++){const jour=i-decalage+1,date=new Date(annee,mois,jour),iso=dateISO(date),dansMois=jour>=1&&jour<=nombreJours;const bouton=creer("button","jour"+(dansMois?"":" hors-mois")+(iso===aujourdHui?" aujourdhui":"")+(iso===dateChoisie?" selectionne":""),String(date.getDate()));bouton.type="button";bouton.setAttribute("aria-label",dateLocale(iso,{weekday:"long",day:"numeric",month:"long",year:"numeric"}));bouton.setAttribute("aria-pressed",String(iso===dateChoisie));const duJour=taches.filter(t=>t.date===iso);if(duJour.length){const points=creer("span","nombre-taches");[...new Set(duJour.map(t=>t.liste))].forEach(type=>points.appendChild(creer("i","point"+(type==="pro"?" pro":""))));bouton.appendChild(points);bouton.title=duJour.length+(duJour.length>1?" tâches":" tâche")}bouton.onclick=()=>choisirDate(iso);grille.appendChild(bouton)}const titre=dateLocale(dateChoisie,{weekday:"long",day:"numeric",month:"long",year:"numeric"});document.getElementById("titre-date-calendrier").textContent=titre.charAt(0).toUpperCase()+titre.slice(1);const duJour=taches.filter(t=>t.date===dateChoisie),zone=document.getElementById("resume-date-calendrier");zone.textContent="";if(!duJour.length){const li=creer("li");li.append(creer("span",null,"Aucune tâche."),creer("span",null,""));zone.appendChild(li)}duJour.forEach(t=>{const li=creer("li");li.append(creer("span",null,(t.fait?"✓ ":"")+t.texte),creer("span",null,t.liste==="pro"?"Pro":"Perso"));zone.appendChild(li)})}
+    function afficher(){afficherAccueil();afficherCalendrier();const titreDate=dateLocale(dateChoisie,{weekday:"long",day:"numeric",month:"long",year:"numeric"});document.getElementById("date-taches").textContent=titreDate.charAt(0).toUpperCase()+titreDate.slice(1);document.getElementById("date-selectionnee").textContent="Tâches du "+titreDate+" — ajoutez une tâche pour cette date.";FILTRES.forEach(f=>refs["filtre-"+f.cle].setAttribute("aria-pressed",String(filtre===f.cle)));let faitesTotal=0,total=0;LISTES.forEach(L=>{const toutes=taches.filter(t=>t.liste===L.cle&&t.date===dateChoisie),faites=toutes.filter(t=>t.fait).length;faitesTotal+=faites;total+=toutes.length;refs[L.cle].compteur.textContent=faites+"/"+toutes.length;refs[L.cle].remplissage.style.width=(toutes.length?Math.round(100*faites/toutes.length):0)+"%";const vues=toutes.filter(t=>filtre==="toutes"||(filtre==="afaire"?!t.fait:t.fait));vues.sort((a,b)=>(a.fait-b.fait)||((PRIORITES[a.priorite]??1)-(PRIORITES[b.priorite]??1))||(b.important-a.important)||(a.ts-b.ts));const ul=refs[L.cle].ul;ul.textContent="";if(!vues.length){let msg="Rien pour l'instant. Ajoutez votre première tâche "+L.titre.toLowerCase()+".";if(toutes.length&&filtre==="afaire")msg="Tout est fait ici.";if(toutes.length&&filtre==="faites")msg="Aucune tâche terminée pour l'instant.";ul.appendChild(creer("p","vide",msg));return}vues.forEach(t=>ul.appendChild(ligne(t))) });document.getElementById("total").textContent=faitesTotal+"/"+total}
+    construire();afficher();
   </script>
 </body>
 </html>
